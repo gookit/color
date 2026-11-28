@@ -207,8 +207,7 @@ func RenderCode(code string, args ...any) string {
 		return ClearCode(message)
 	}
 
-	// return fmt.Sprintf(FullColorTpl, code, message)
-	return StartSet + code + "m" + message + ResetSet
+	return wrapCode(code, message)
 }
 
 // RenderWithSpaces Render code with spaces.
@@ -224,7 +223,7 @@ func RenderWithSpaces(code string, args ...any) string {
 		return ClearCode(msg)
 	}
 
-	return StartSet + code + "m" + msg + ResetSet
+	return wrapCode(code, msg)
 }
 
 // RenderString render a string with color code.
@@ -242,13 +241,17 @@ func RenderString(code string, str string) string {
 		return ClearCode(str)
 	}
 
-	open := StartSet + code + "m"
+	return wrapCode(code, str)
+}
+
+func wrapCode(code, str string) string {
 	// If the string contains reset sequences, re-apply our color after each
 	// reset so that nested colored args don't break the outer color.
 	if strings.Contains(str, ResetSet) {
+		open := StartSet + code + "m"
 		str = strings.ReplaceAll(str, ResetSet, ResetSet+open)
 	}
-	return open + str + ResetSet
+	return StartSet + code + "m" + str + ResetSet
 }
 
 // ClearCode clear color codes.
