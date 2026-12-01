@@ -37,7 +37,7 @@ const (
 )
 
 // CodeExpr regex to clear color codes eg "\033[1;36mText\x1b[0m"
-const CodeExpr = `\033\[[\d;?]+m`
+const CodeExpr = `\033\[[\d;?]*m`
 
 var (
 	// Enable switch color render and display
