@@ -362,6 +362,7 @@ Preview, code please see [_examples/demo_tag.go](_examples/demo_tag.go):
 
 - Use built in tags: `<TAG_NAME>CONTENT</>` e.g: `<info>message</>`
 - Custom tag attributes: `<fg=VALUE;bg=VALUE;op=VALUES>CONTENT</>` e.g: `<fg=167;bg=232>wel</>`
+- Attribute tags allow whitespace around `=` and between attributes, e.g. `<fg = red; bg = blue; op = bold>text</>`. They are also removed correctly when color output is disabled.
 
 > **Supported** on Windows `cmd.exe` `PowerShell`.
 
