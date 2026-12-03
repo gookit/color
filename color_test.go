@@ -316,6 +316,31 @@ func TestPrinter(t *testing.T) {
 	at.Equal("\x1b[48;5;132mMSG\x1b[0m\n", str)
 }
 
+func TestPrinter_NoColor(t *testing.T) {
+	buf := forceOpenColorRender()
+	defer resetColorRender()
+	at := assert.New(t)
+
+	p := &Printer{Code: "48;5;132", NoColor: true}
+
+	at.Equal("48;5;132", p.String())
+	at.False(p.IsEmpty())
+	at.Equal("msg", p.Sprint("msg"))
+	at.Equal("A msg", p.Sprintf("A %s", "msg"))
+
+	p.Print("MSG")
+	at.Equal("MSG", buf.String())
+	buf.Reset()
+
+	p.Printf("A %s", "MSG")
+	at.Equal("A MSG", buf.String())
+	buf.Reset()
+
+	p.Println("MSG")
+	at.Equal("MSG\n", buf.String())
+	buf.Reset()
+}
+
 /*************************************************************
  * test 16 color
  *************************************************************/
