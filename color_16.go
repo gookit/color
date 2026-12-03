@@ -361,7 +361,7 @@ func (c Color) IsFg() bool {
 func (c Color) IsOption() bool { return uint8(c) < OptMax }
 
 // IsValid color value
-func (c Color) IsValid() bool { return uint8(c) < HiBgMax }
+func (c Color) IsValid() bool { return uint8(c) <= HiBgMax }
 
 /*************************************************************
  * basic color maps
