@@ -731,6 +731,9 @@ func HslIntToRgb(h, s, l int) (rgb []uint8) {
 func HslToRgb(h, s, l float64) (rgb []uint8) {
 	var r, g, b float64
 
+	// wrap the hue into [0, 1), like HSVToRGB does for its hue
+	h -= math.Floor(h)
+
 	if s == 0 { // achromatic
 		r, g, b = l, l, l
 	} else {
