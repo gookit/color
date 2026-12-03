@@ -416,6 +416,13 @@ func TestColor_check(t *testing.T) {
 	assert.True(t, Bold.IsOption())
 }
 
+func TestColor_IsValid_HiBgMax(t *testing.T) {
+	assert.True(t, BgLightWhite.IsBg())
+	assert.True(t, BgLightWhite.IsValid())
+	assert.True(t, BgHiWhite.IsValid())
+	assert.False(t, Color(HiBgMax+1).IsValid())
+}
+
 func TestColor_convert(t *testing.T) {
 	assert.Equal(t, "36", Cyan.ToFg().Code())
 	assert.Equal(t, "46", Cyan.ToBg().Code())
