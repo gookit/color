@@ -8,6 +8,9 @@ import (
 
 // output colored text like use html tag. (not support windows cmd)
 const (
+	// Match whitespace only in attribute tags, not in named tags or unrelated markup.
+	attrTagExpr = `\s*(?:fg|bg|op)\s*=[0-9a-zA-Z_=,;\s]+`
+
 	// MatchExpr regex to match color tags
 	//
 	// Notice: golang 不支持反向引用. 即不支持使用 \1 引用第一个匹配 ([a-z=;]+)
@@ -16,7 +19,7 @@ const (
 	//
 	// allow custom attrs, eg: "<fg=white;bg=blue;op=bold>content</>"
 	// (?s:...) s - 让 "." 匹配换行
-	MatchExpr = `<([0-9a-zA-Z_=,;]+)>(?s:(.*?))<\/>`
+	MatchExpr = `<([0-9a-zA-Z_=,;]+|` + attrTagExpr + `)>(?s:(.*?))<\/>`
 
 	// AttrExpr regex to match custom color attributes
 	// eg: "<fg=white;bg=blue;op=bold>content</>"
@@ -25,7 +28,7 @@ const (
 	// StripExpr regex used for removing color tags
 	// StripExpr = `<[\/]?[a-zA-Z=;]+>`
 	// 随着上面的做一些调整
-	StripExpr = `<[\/]?[0-9a-zA-Z_=,;]*>`
+	StripExpr = `<(?:[\/]?[0-9a-zA-Z_=,;]*|` + attrTagExpr + `)>`
 )
 
 var (
