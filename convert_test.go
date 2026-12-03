@@ -260,3 +260,14 @@ func TestHexToRgbRejectsSignedValues(t *testing.T) {
 		})
 	}
 }
+
+func TestHslToRgb_hueWraps(t *testing.T) {
+	for _, h := range []int{0, 60, 120, 200, 300} {
+		want := HslIntToRgb(h, 100, 50)
+		for _, k := range []int{-3, -2, -1, 1, 2, 3} {
+			assert.Equal(t, want, HslIntToRgb(h+k*360, 100, 50), "hue %d%+d*360", h, k)
+		}
+	}
+	assert.Equal(t, []uint8{255, 0, 0}, HslIntToRgb(720, 100, 50))
+	assert.Equal(t, []uint8{255, 0, 0}, HslIntToRgb(-360, 100, 50))
+}
