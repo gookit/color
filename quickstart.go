@@ -40,29 +40,36 @@ func (p *Printer) String() string {
 	return p.Code
 }
 
+func (p *Printer) renderCode() string {
+	if p.NoColor {
+		return ""
+	}
+	return p.Code
+}
+
 // Sprint returns rendering colored messages
 func (p *Printer) Sprint(a ...any) string {
-	return RenderCode(p.String(), a...)
+	return RenderCode(p.renderCode(), a...)
 }
 
 // Sprintf returns format and rendering colored messages
 func (p *Printer) Sprintf(format string, a ...any) string {
-	return RenderString(p.String(), fmt.Sprintf(format, a...))
+	return RenderString(p.renderCode(), fmt.Sprintf(format, a...))
 }
 
 // Print rendering colored messages
 func (p *Printer) Print(a ...any) {
-	doPrintV2(p.String(), fmt.Sprint(a...))
+	doPrintV2(p.renderCode(), fmt.Sprint(a...))
 }
 
 // Printf format and rendering colored messages
 func (p *Printer) Printf(format string, a ...any) {
-	doPrintV2(p.String(), fmt.Sprintf(format, a...))
+	doPrintV2(p.renderCode(), fmt.Sprintf(format, a...))
 }
 
 // Println rendering colored messages with newline
 func (p *Printer) Println(a ...any) {
-	doPrintlnV2(p.Code, a)
+	doPrintlnV2(p.renderCode(), a)
 }
 
 // IsEmpty color code
