@@ -383,3 +383,16 @@ func TestTagSprintRegisteredStyle(t *testing.T) {
 	assert.Eq(t, "\x1b[0;35mstatus\x1b[0m", Tag("mga").Sprint("status"))
 	assert.Eq(t, "status", Tag("unknownTag").Sprint("status"))
 }
+
+func TestParseCodeFromAttr_outOfRange(t *testing.T) {
+	// values that are not a valid 256 code or rgb triple must not produce a broken SGR code
+	for _, attr := range []string{
+		"fg=300", "bg=256", "fg=999;bg=256",
+		"fg=300,1,2", "bg=1,2", "fg=1,2,3,4", "fg=1,,3", "fg=a,b,c",
+	} {
+		assert.Empty(t, ParseCodeFromAttr(attr), attr)
+	}
+
+	assert.Eq(t, "38;5;255", ParseCodeFromAttr("fg=255"))
+	assert.Eq(t, "48;2;231;178;161", ParseCodeFromAttr("bg=231,178,161"))
+}

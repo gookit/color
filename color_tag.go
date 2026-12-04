@@ -3,6 +3,7 @@ package color
 import (
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -470,13 +471,24 @@ func rgbHex256toCode(val string, isBg bool) (code string) {
 	if len(val) == 6 && rxHexCode.MatchString(val) { // hex: "fc1cac"
 		code = HEX(val, isBg).String()
 	} else if strings.ContainsRune(val, ',') { // rgb: "231,178,161"
-		code = strings.Replace(val, ",", ";", -1)
+		// must be exactly three channels in 0-255, else the SGR sequence is invalid
+		ss := strings.Split(val, ",")
+		if len(ss) != 3 {
+			return ""
+		}
+		for _, s := range ss {
+			if n, err := strconv.Atoi(s); err != nil || !isValidUint8(n) {
+				return ""
+			}
+		}
+
+		code = strings.Join(ss, ";")
 		if isBg {
 			code = BgRGBPfx + code
 		} else {
 			code = FgRGBPfx + code
 		}
-	} else if len(val) < 4 && rxNumStr.MatchString(val) { // 256 code
+	} else if n, err := strconv.Atoi(val); err == nil && len(val) < 4 && rxNumStr.MatchString(val) && isValidUint8(n) { // 256 code
 		if isBg {
 			code = Bg256Pfx + val
 		} else {
