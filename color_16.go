@@ -261,7 +261,7 @@ func (c Color) Println(a ...any) { doPrintlnV2(c.String(), a) }
 //	lightCyan.Print("message")
 func (c Color) Light() Color {
 	val := uint8(c)
-	if val >= 30 && val <= 47 {
+	if val >= FgBase && val <= FgMax || val >= BgBase && val <= BgMax {
 		return Color(val + 60)
 	}
 
@@ -288,7 +288,7 @@ func (c Color) Darken() Color {
 // C256 convert 16 color to 256-color code.
 func (c Color) C256() Color256 {
 	val := uint8(c)
-	if val < 10 { // is option code
+	if val < 10 || c == FgDefault || c == BgDefault { // options and defaults have no palette entry
 		return emptyC256 // empty
 	}
 
@@ -348,13 +348,13 @@ func (c Color) String() string { return strconv.FormatInt(int64(c), 10) }
 // IsBg check is background color
 func (c Color) IsBg() bool {
 	val := uint8(c)
-	return val >= BgBase && val <= BgMax || val >= HiBgBase && val <= HiBgMax
+	return c == BgDefault || val >= BgBase && val <= BgMax || val >= HiBgBase && val <= HiBgMax
 }
 
 // IsFg check is foreground color
 func (c Color) IsFg() bool {
 	val := uint8(c)
-	return val >= FgBase && val <= FgMax || val >= HiFgBase && val <= HiFgMax
+	return c == FgDefault || val >= FgBase && val <= FgMax || val >= HiFgBase && val <= HiFgMax
 }
 
 // IsOption check is option code: 0-9
@@ -474,7 +474,7 @@ var (
 
 // Bg2Fg bg color value to fg value
 func Bg2Fg(val uint8) uint8 {
-	if val >= BgBase && val <= 47 { // is bg
+	if val == uint8(BgDefault) || val >= BgBase && val <= BgMax { // is bg
 		val = val - 10
 	} else if val >= HiBgBase && val <= 107 { // is hi bg
 		val = val - 10
@@ -484,7 +484,7 @@ func Bg2Fg(val uint8) uint8 {
 
 // Fg2Bg fg color value to bg value
 func Fg2Bg(val uint8) uint8 {
-	if val >= FgBase && val <= 37 { // is fg
+	if val == uint8(FgDefault) || val >= FgBase && val <= FgMax { // is fg
 		val = val + 10
 	} else if val >= HiFgBase && val <= 97 { // is hi fg
 		val = val + 10
