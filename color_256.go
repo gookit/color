@@ -116,6 +116,9 @@ func (c Color256) Basic() Color { return c.RGB().Basic() }
 
 // RGB convert color-256 to RGB color.
 func (c Color256) RGB() RGBColor {
+	if c.IsEmpty() {
+		return emptyRGBColor
+	}
 	return RGBFromSlice(C256ToRgb(c[0]), c[1] == AsBg)
 }
 
@@ -148,7 +151,9 @@ func (c Color256) IsFg() bool { return c[1] == AsFg }
 
 // ToFg 256 color
 func (c Color256) ToFg() Color256 {
-	c[1] = AsFg
+	if !c.IsEmpty() {
+		c[1] = AsFg
+	}
 	return c
 }
 
@@ -157,7 +162,9 @@ func (c Color256) IsBg() bool { return c[1] == AsBg }
 
 // ToBg 256 color
 func (c Color256) ToBg() Color256 {
-	c[1] = AsBg
+	if !c.IsEmpty() {
+		c[1] = AsBg
+	}
 	return c
 }
 

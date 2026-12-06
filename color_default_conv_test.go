@@ -28,3 +28,19 @@ func TestColor_defaultConversions(t *testing.T) {
 	assert.True(t, BgDefault.IsBg())
 	assert.False(t, BgDefault.IsFg())
 }
+
+func TestEmptyColorConversions(t *testing.T) {
+	indexed := FgDefault.C256()
+	assert.Equal(t, "", indexed.ToFg().String())
+	assert.Equal(t, "", indexed.ToBg().String())
+	assert.True(t, indexed.RGB().IsEmpty())
+
+	rgb := HEX("invalid")
+	assert.Equal(t, "", rgb.ToFg().String())
+	assert.Equal(t, "", rgb.ToBg().String())
+	assert.True(t, rgb.C256().IsEmpty())
+
+	// A zero palette index or zero RGB components still represent black.
+	assert.Equal(t, "38;5;0", C256(0, true).ToFg().String())
+	assert.Equal(t, "48;2;0;0;0", RGB(0, 0, 0).ToBg().String())
+}
