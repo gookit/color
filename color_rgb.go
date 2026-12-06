@@ -238,13 +238,17 @@ func (c RGBColor) String() string {
 
 // ToBg convert to background color
 func (c RGBColor) ToBg() RGBColor {
-	c[3] = AsBg
+	if !c.IsEmpty() {
+		c[3] = AsBg
+	}
 	return c
 }
 
 // ToFg convert to foreground color
 func (c RGBColor) ToFg() RGBColor {
-	c[3] = AsFg
+	if !c.IsEmpty() {
+		c[3] = AsFg
+	}
 	return c
 }
 
@@ -258,6 +262,9 @@ func (c RGBColor) IsEmpty() bool { return c[3] > AsBg }
 
 // C256 returns the closest approximate 256 (8 bit) color
 func (c RGBColor) C256() Color256 {
+	if c.IsEmpty() {
+		return emptyC256
+	}
 	return C256(RgbTo256(c[0], c[1], c[2]), c[3] == AsBg)
 }
 
