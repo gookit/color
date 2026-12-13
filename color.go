@@ -247,9 +247,11 @@ func RenderString(code string, str string) string {
 func wrapCode(code, str string) string {
 	// If the string contains reset sequences, re-apply our color after each
 	// reset so that nested colored args don't break the outer color.
-	if strings.Contains(str, ResetSet) {
+	if strings.Contains(str, StartSet) {
+		const shortReset = StartSet + "m" // CSI m defaults to CSI 0 m
 		open := StartSet + code + "m"
 		str = strings.ReplaceAll(str, ResetSet, ResetSet+open)
+		str = strings.ReplaceAll(str, shortReset, shortReset+open)
 	}
 	return StartSet + code + "m" + str + ResetSet
 }

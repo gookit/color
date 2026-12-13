@@ -27,6 +27,17 @@ func TestRenderRestoresNestedStyle(t *testing.T) {
 	assert.Eq(t, want, outer.Render(inner, " red"))
 	assert.Eq(t, want, outer.Renderln(inner, "red"))
 
+	// External tools can end a style with CSI m instead of CSI 0 m.
+	shortReset := StartSet + "m"
+	blue := StartSet + "34mblue" + shortReset
+	red := StartSet + "31m"
+	assert.Eq(t, red+blue+red+" red"+ResetSet, outer.Sprint(blue, " red"))
+	assert.Eq(t, red+blue+red+inner+red+" red"+ResetSet, outer.Sprintf("%s%s red", blue, inner))
+
+	// A selective reset must not reapply the whole outer style.
+	underlineOff := StartSet + "24m"
+	assert.Eq(t, red+"a"+underlineOff+"b"+ResetSet, outer.Sprint("a", underlineOff, "b"))
+
 	// plain text is unchanged: one open code and one reset
 	assert.Eq(t, StartSet+"31mplain"+ResetSet, outer.Sprint("plain"))
 	// a message without a nested reset is not touched by the restore logic
