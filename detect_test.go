@@ -328,7 +328,10 @@ func TestDetectColorLevel_wsl(t *testing.T) {
 	oldFile := procVersionFile
 	defer func() {
 		procVersionFile = oldFile
-		detectedWSL = false
+		// Reset the cached result as well as the "already checked" flag: with the
+		// flag alone, a later call that cannot read /proc/version kept returning
+		// this test's WSL result (see TestDetectWSL_notKeptAfterWSLTest).
+		detectedWSL, isWSL = false, false
 	}()
 
 	versions := map[string]string{
@@ -346,4 +349,21 @@ func TestDetectColorLevel_wsl(t *testing.T) {
 			is.Equal(LevelRgb, DetectColorLevel(), name)
 		})
 	}
+}
+
+// TestDetectWSL_notKeptAfterWSLTest runs after TestDetectColorLevel_wsl in this
+// file: that test must not leave its cached WSL result behind for a later call
+// that cannot read /proc/version.
+func TestDetectWSL_notKeptAfterWSLTest(t *testing.T) {
+	is := assert.New(t)
+
+	oldFile, oldDetected, oldWSL := procVersionFile, detectedWSL, isWSL
+	defer func() {
+		procVersionFile = oldFile
+		detectedWSL, isWSL = oldDetected, oldWSL
+	}()
+
+	procVersionFile = filepath.Join(t.TempDir(), "missing")
+	detectedWSL = false
+	is.False(detectWSL())
 }
