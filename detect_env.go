@@ -149,8 +149,11 @@ func detectColorLevelFromEnv(termVal string, isWin bool) Level {
 	// return terminfo.ColorLevelBasic
 }
 
-var detectedWSL bool
+var detectedWSL, isWSL bool
 var wslContents string
+
+// procVersionFile is read to detect WSL. It is a var so tests can replace it.
+var procVersionFile = "/proc/version"
 
 // https://github.com/Microsoft/WSL/issues/423#issuecomment-221627364
 func detectWSL() bool {
@@ -167,7 +170,9 @@ func detectWSL() bool {
 		// 	MINGW64_NT-10.0-19042 version 3.1.7-340.x86_64 (@WIN-N0G619FD3UK) (gcc version 9.3.0 (GCC) ) 2020-10-23 13:08 UTC
 		// on WSL:
 		//  Linux version 4.4.0-19041-Microsoft (Microsoft@Microsoft.com) (gcc version 5.4.0 (GCC) ) #488-Microsoft Mon Sep 01 13:43:00 PST 2020
-		f, err := os.Open("/proc/version")
+		// on WSL2:
+		//  Linux version 5.15.153.1-microsoft-standard-WSL2 ...
+		f, err := os.Open(procVersionFile)
 		if err == nil {
 			_, _ = f.Read(b) // ignore error
 			if err = f.Close(); err != nil {
@@ -175,10 +180,10 @@ func detectWSL() bool {
 			}
 
 			wslContents = string(b)
-			return strings.Contains(wslContents, "Microsoft")
+			isWSL = strings.Contains(strings.ToLower(wslContents), "microsoft")
 		}
 	}
-	return false
+	return isWSL
 }
 
 /*

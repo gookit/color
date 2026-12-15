@@ -1,6 +1,8 @@
 package color
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/gookit/assert"
@@ -318,4 +320,30 @@ TERM_PROGRAM_VERSION=4.5
 		lv := DetectColorLevel()
 		is.Eq(Level256, lv)
 	})
+}
+
+func TestDetectColorLevel_wsl(t *testing.T) {
+	is := assert.New(t)
+
+	oldFile := procVersionFile
+	defer func() {
+		procVersionFile = oldFile
+		detectedWSL = false
+	}()
+
+	versions := map[string]string{
+		"WSL1": "Linux version 4.4.0-19041-Microsoft (Microsoft@Microsoft.com) (gcc version 5.4.0 (GCC) ) #488-Microsoft Mon Sep 01 13:43:00 PST 2020",
+		"WSL2": "Linux version 5.15.153.1-microsoft-standard-WSL2 (root@localhost) (gcc (GCC) 12.2.0) #1 SMP",
+	}
+	for name, version := range versions {
+		procVersionFile = filepath.Join(t.TempDir(), "version")
+		is.Nil(os.WriteFile(procVersionFile, []byte(version), 0644))
+		detectedWSL = false
+
+		mockOsEnvByText("WSL_DISTRO_NAME=Debian\nTERM=xterm-256color", func() {
+			// the WSL check is cached after the first call, later calls must agree
+			is.Equal(LevelRgb, DetectColorLevel(), name)
+			is.Equal(LevelRgb, DetectColorLevel(), name)
+		})
+	}
 }
