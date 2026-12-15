@@ -798,8 +798,12 @@ func RgbStrToHslInts(rgbStr string) []int {
 
 // RgbStrToHsl convert rgb(r,g,b) string to HSL
 func RgbStrToHsl(rgbStr string) []float64 {
-	if pos := strings.IndexByte(rgbStr, '('); pos > 0 {
-		rgbStr = strings.TrimRight(rgbStr[pos+1:], "()")
+	rgbStr = strings.TrimSpace(rgbStr)
+	if name, channels, ok := strings.Cut(rgbStr, "("); ok {
+		if !strings.EqualFold(name, "rgb") || !strings.HasSuffix(channels, ")") {
+			return nil
+		}
+		rgbStr = strings.TrimSuffix(channels, ")")
 	}
 
 	rgbVals := strings.Split(rgbStr, ",")
