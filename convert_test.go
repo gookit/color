@@ -271,3 +271,12 @@ func TestHslToRgb_hueWraps(t *testing.T) {
 	assert.Equal(t, []uint8{255, 0, 0}, HslIntToRgb(720, 100, 50))
 	assert.Equal(t, []uint8{255, 0, 0}, HslIntToRgb(-360, 100, 50))
 }
+
+func TestRgbStrToHslWrapper(t *testing.T) {
+	for _, input := range []string{" rgb(255, 0, 0) \n", "RGB(255,0,0)", "255, 0, 0"} {
+		assert.Equal(t, []int{0, 100, 50}, RgbStrToHslInts(input))
+	}
+	for _, input := range []string{"hsl(120, 50, 50)", "rgb(255,0,0", "rgb(255,0,0))"} {
+		assert.Nil(t, RgbStrToHsl(input))
+	}
+}
