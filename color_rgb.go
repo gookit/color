@@ -87,8 +87,12 @@ func RgbFromInt(r, g, b int, isBg ...bool) RGBColor {
 	return RGB(uint8(r), uint8(g), uint8(b), isBg...)
 }
 
-// RgbFromInts create instance from []int r,g,b value
+// RgbFromInts creates an RGB color from the first three values.
+// It returns an empty color if rgb has fewer than three values.
 func RgbFromInts(rgb []int, isBg ...bool) RGBColor {
+	if len(rgb) < 3 {
+		return emptyRGBColor
+	}
 	return RGB(uint8(rgb[0]), uint8(rgb[1]), uint8(rgb[2]), isBg...)
 }
 
@@ -136,8 +140,14 @@ func HSLInt(h, s, l int, isBg ...bool) RGBColor {
 // HslInt alias of the HSLInt()
 func HslInt(h, s, l int, isBg ...bool) RGBColor { return HSLInt(h, s, l, isBg...) }
 
-// RGBFromSlice quick RGBColor from slice[3]
-func RGBFromSlice(rgb []uint8, isBg ...bool) RGBColor { return RGB(rgb[0], rgb[1], rgb[2], isBg...) }
+// RGBFromSlice creates an RGB color from the first three values.
+// It returns an empty color if rgb has fewer than three values.
+func RGBFromSlice(rgb []uint8, isBg ...bool) RGBColor {
+	if len(rgb) < 3 {
+		return emptyRGBColor
+	}
+	return RGB(rgb[0], rgb[1], rgb[2], isBg...)
+}
 
 // RGBFromString create RGB color from a string.
 // Support use color name in the {namedRgbMap}
