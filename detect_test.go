@@ -367,3 +367,34 @@ func TestDetectWSL_notKeptAfterWSLTest(t *testing.T) {
 	detectedWSL = false
 	is.False(detectWSL())
 }
+
+func TestDetectColorLevel_concurrentWSL(t *testing.T) {
+	oldFile, oldDetected, oldWSL := procVersionFile, detectedWSL, isWSL
+	t.Cleanup(func() {
+		procVersionFile = oldFile
+		detectedWSL, isWSL = oldDetected, oldWSL
+	})
+	procVersionFile = filepath.Join(t.TempDir(), "version")
+	if err := os.WriteFile(procVersionFile, []byte("Linux version 5.15.153.1-microsoft-standard-WSL2"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	detectedWSL, isWSL = false, false
+	t.Setenv("WSL_DISTRO_NAME", "Debian")
+	t.Setenv("TERM", "screen")
+
+	const callers = 16
+	start := make(chan struct{})
+	levels := make(chan Level, callers)
+	for i := 0; i < callers; i++ {
+		go func() {
+			<-start
+			levels <- DetectColorLevel()
+		}()
+	}
+	close(start)
+	for i := 0; i < callers; i++ {
+		if level := <-levels; level != LevelRgb {
+			t.Errorf("DetectColorLevel() = %v, want %v", level, LevelRgb)
+		}
+	}
+}

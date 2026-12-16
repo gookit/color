@@ -6,6 +6,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 
 	"github.com/xo/terminfo"
@@ -149,6 +150,7 @@ func detectColorLevelFromEnv(termVal string, isWin bool) Level {
 	// return terminfo.ColorLevelBasic
 }
 
+var wslMu sync.Mutex
 var detectedWSL, isWSL bool
 var wslContents string
 
@@ -157,6 +159,9 @@ var procVersionFile = "/proc/version"
 
 // https://github.com/Microsoft/WSL/issues/423#issuecomment-221627364
 func detectWSL() bool {
+	wslMu.Lock()
+	defer wslMu.Unlock()
+
 	if !detectedWSL {
 		detectedWSL = true
 
