@@ -41,6 +41,14 @@ func DetectColorLevel() Level {
 //
 // refer https://github.com/Delta456/box-cli-maker
 func detectTermColorLevel() (level Level, needVTP bool) {
+	// TERM=dumb is the conventional signal for a terminal without color
+	// capabilities (e.g. Emacs shell, some CI runners). It must not be
+	// upgraded by the TERM fallback below, which reports Level16 for any
+	// unrecognized TERM value. An explicit FORCE_COLOR still wins.
+	if os.Getenv("TERM") == "dumb" && os.Getenv("FORCE_COLOR") == "" {
+		return LevelNo, false
+	}
+
 	// on windows WSL:
 	// - runtime.GOOS == "Linux"
 	// - support true-color
