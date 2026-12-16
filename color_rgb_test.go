@@ -146,6 +146,14 @@ func TestRGBFromString(t *testing.T) {
 	is.Equal("msg", c.Sprint("msg"))
 }
 
+func TestRGBFromString_emptyFields(t *testing.T) {
+	for _, input := range []string{",255,0,0", "255,,0,0", "255, ,0,0", "255,0,0,"} {
+		assert.True(t, RGBFromString(input).IsEmpty(), input)
+	}
+
+	assert.Equal(t, RGB(255, 0, 0), RGBFromString(" 255, 0, 0 "))
+}
+
 func TestHexToRGB(t *testing.T) {
 	is := assert.New(t)
 	c := HEX("ccc") // rgb: [204 204 204]
