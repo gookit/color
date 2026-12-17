@@ -144,6 +144,9 @@ func TestRGBFromString(t *testing.T) {
 
 	c = RGBFromString("170,-187,-34")
 	is.Equal("msg", c.Sprint("msg"))
+
+	c = RGBFromString("170,187,256")
+	is.Equal("msg", c.Sprint("msg"))
 }
 
 func TestRGBFromString_emptyFields(t *testing.T) {
