@@ -384,6 +384,20 @@ func TestTagSprintRegisteredStyle(t *testing.T) {
 	assert.Eq(t, "status", Tag("unknownTag").Sprint("status"))
 }
 
+func TestTagSpacedLists(t *testing.T) {
+	const attr = "fg=23, 45, 214; bg=1 , 2 , 3; op=bold, underscore"
+	const want = "38;2;23;45;214;48;2;1;2;3;1;4"
+	assert.Eq(t, want, ParseCodeFromAttr(attr))
+	assert.Eq(t, "31", ParseCodeFromAttr("fg=red;bg=12 , 300, 1"))
+	assert.Empty(t, ParseCodeFromAttr("fg=12 , , 34"))
+
+	forceOpenColorRender()
+	defer resetColorRender()
+	tag := "<" + attr + ">text</>"
+	assert.Eq(t, "\x1b["+want+"mtext\x1b[0m", Sprint(tag))
+	assert.Eq(t, "text", ClearTag(tag))
+}
+
 func TestParseCodeFromAttr_outOfRange(t *testing.T) {
 	// values that are not a valid 256 code or rgb triple must not produce a broken SGR code
 	for _, attr := range []string{

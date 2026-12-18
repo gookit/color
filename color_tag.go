@@ -24,7 +24,7 @@ const (
 
 	// AttrExpr regex to match custom color attributes
 	// eg: "<fg=white;bg=blue;op=bold>content</>"
-	AttrExpr = `(fg|bg|op)[\s]*=[\s]*([0-9a-zA-Z_,]+);?`
+	AttrExpr = `(fg|bg|op)[\s]*=[\s]*([0-9a-zA-Z_]+(?:\s*,\s*[0-9a-zA-Z_]*)*);?`
 
 	// StripExpr regex used for removing color tags
 	// StripExpr = `<[\/]?[a-zA-Z=;]+>`
@@ -454,7 +454,7 @@ func ParseCodeFromAttr(attr string) (code string) {
 			if strings.Contains(val, ",") {
 				ns := strings.Split(val, ",")
 				for _, n := range ns {
-					if code, ok := attrOpts[n]; ok { // attr ops
+					if code, ok := attrOpts[strings.TrimSpace(n)]; ok { // attr ops
 						codes = append(codes, code)
 					}
 				}
@@ -476,8 +476,9 @@ func rgbHex256toCode(val string, isBg bool) (code string) {
 		if len(ss) != 3 {
 			return ""
 		}
-		for _, s := range ss {
-			if n, err := strconv.Atoi(s); err != nil || !isValidUint8(n) {
+		for i, s := range ss {
+			ss[i] = strings.TrimSpace(s)
+			if n, err := strconv.Atoi(ss[i]); err != nil || !isValidUint8(n) {
 				return ""
 			}
 		}
