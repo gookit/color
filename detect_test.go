@@ -19,6 +19,26 @@ func TestDetectColorLevel(t *testing.T) {
 		is.True(IsSupportTrueColor())
 	})
 
+	// "TERM=dumb" has no color capabilities and must not fall back to Level16
+	mockOsEnvByText("TERM=dumb", func() {
+		is.Equal(LevelNo, DetectColorLevel())
+		is.False(IsSupportColor())
+		is.False(IsSupport256Color())
+		is.False(IsSupportTrueColor())
+	})
+
+	// "TERM=dumb" also wins over a COLORTERM inherited from the outer terminal
+	mockOsEnvByText("TERM=dumb\nCOLORTERM=truecolor", func() {
+		is.Equal(LevelNo, DetectColorLevel())
+		is.False(IsSupportColor())
+	})
+
+	// but an explicit FORCE_COLOR still forces color on a dumb terminal
+	mockOsEnvByText("TERM=dumb\nFORCE_COLOR=on", func() {
+		is.Equal(Level16, DetectColorLevel())
+		is.True(IsSupportColor())
+	})
+
 	// "FORCE_COLOR=on"
 	mockOsEnvByText("FORCE_COLOR=on", func() {
 		is.True(IsSupportColor())
