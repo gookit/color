@@ -11,6 +11,18 @@ import (
  * test rgb color
  *************************************************************/
 
+func TestRGBSliceConstructors(t *testing.T) {
+	assert.True(t, RgbFromInts(HexToRgb("invalid")).IsEmpty())
+	assert.True(t, RgbFromInts([]int{12, 34}, true).IsEmpty())
+	assert.True(t, RGBFromSlice(nil).IsEmpty())
+	assert.True(t, RGBFromSlice([]uint8{12, 34}, true).IsEmpty())
+
+	assert.Equal(t, RGB(0, 0, 0), RgbFromInts([]int{0, 0, 0}))
+	assert.Equal(t, RGB(12, 34, 56, true), RgbFromInts([]int{12, 34, 56, 78}, true))
+	assert.Equal(t, RGB(0, 0, 0), RGBFromSlice([]uint8{0, 0, 0}))
+	assert.Equal(t, RGB(12, 34, 56, true), RGBFromSlice([]uint8{12, 34, 56, 78}, true))
+}
+
 func TestRGBStyleOptionsNotEmpty(t *testing.T) {
 	s := (&RGBStyle{}).AddOpts(Bold)
 	assert.Equal(t, "1", s.String())
