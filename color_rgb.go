@@ -165,16 +165,15 @@ func RGBFromString(rgb string, isBg ...bool) RGBColor {
 		rgb = rgbVal
 	}
 
-	// use rgb string.
-	ss := stringToArr(rgb, ",")
+	ss := strings.Split(rgb, ",")
 	if len(ss) != 3 {
 		return emptyRGBColor
 	}
 
 	var ar [3]uint8
 	for i, val := range ss {
-		iv, err := strconv.Atoi(val)
-		if err != nil || !isValidUint8(iv) {
+		iv, err := strconv.Atoi(strings.TrimSpace(val))
+		if err != nil || iv < 0 || iv > 255 {
 			return emptyRGBColor
 		}
 
