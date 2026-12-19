@@ -18,14 +18,20 @@ func TestRgbToAnsi_channelEqualToTheAverage(t *testing.T) {
 	assert.Equal(t, uint8(36), RgbToAnsi(99, 100, 101, false))
 }
 
-// 115 sits exactly between two steps of the 6x6x6 color cube (95 and 135), so
-// the two candidates are equally far away. The brighter step wins, which puts
-// the color at 0x87 (88) and not at 0x5f (52).
+// 155 is halfway between cube steps 135 and 175. Both are closer than
+// the base color at 128, so the brighter cube step wins the tie.
 func TestRgbTo256_channelMidwayBetweenTwoCubeSteps(t *testing.T) {
-	assert.Equal(t, uint8(88), RgbTo256(115, 0, 0))
+	assert.Equal(t, uint8(124), RgbTo256(155, 0, 0))
+	assert.Equal(t, uint8(124), RgbTo256(175, 0, 0))
 	assert.Equal(t, uint8(88), RgbTo256(135, 0, 0))
 	assert.Equal(t, uint8(52), RgbTo256(95, 0, 0))
-	assert.Equal(t, uint8(28), RgbTo256(0, 115, 0))
+	assert.Equal(t, uint8(34), RgbTo256(0, 155, 0))
+}
+
+// At 115 the base color at 128 is closer than either cube step (95 and 135).
+func TestRgbTo256_baseColorCloserThanBothCubeSteps(t *testing.T) {
+	assert.Equal(t, uint8(1), RgbTo256(115, 0, 0))
+	assert.Equal(t, uint8(2), RgbTo256(0, 115, 0))
 }
 
 // Zero is a real component, not a missing value: rgb(0, 128, 0) is CSS lime
