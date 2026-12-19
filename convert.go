@@ -790,7 +790,7 @@ func RgbStrToHslInts(rgbStr string) []int {
 	}
 
 	return []int{
-		int(math.Round(f64s[0] * 360)),
+		int(math.Round(f64s[0]*360)) % 360, // 359.5 and up rounds to 360, which is hue 0
 		int(math.Round(f64s[1] * 100)),
 		int(math.Round(f64s[2] * 100)),
 	}
@@ -832,7 +832,7 @@ func RgbStrToHsl(rgbStr string) []float64 {
 func RgbToHslInt(r, g, b uint8) []int {
 	f64s := RgbToHsl(r, g, b)
 	return []int{
-		int(math.Round(f64s[0] * 360)),
+		int(math.Round(f64s[0]*360)) % 360, // 359.5 and up rounds to 360, which is hue 0
 		int(math.Round(f64s[1] * 100)),
 		int(math.Round(f64s[2] * 100)),
 	}
