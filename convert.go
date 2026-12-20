@@ -586,7 +586,16 @@ func Rgb2short(r, g, b uint8) uint8 {
 	return RgbTo256(r, g, b)
 }
 
-// RgbTo256 convert RGB-code to 256-code
+// Only entries 1 through 7 add colors outside the cube and grayscale ramp. Decode them once.
+var extraBaseColors = func() [7][]uint8 {
+	var colors [7][]uint8
+	for i := range colors {
+		colors[i] = C256ToRgb(uint8(i + 1))
+	}
+	return colors
+}()
+
+// RgbTo256 returns a nearest palette entry by squared RGB distance.
 func RgbTo256(r, g, b uint8) uint8 {
 	res := make([]uint8, 3)
 	for partI, part := range [3]uint8{r, g, b} {
@@ -608,15 +617,23 @@ func RgbTo256(r, g, b uint8) uint8 {
 			i++
 		}
 	}
-	// The grayscale ramp (232-255) has 24 levels between the color cube's grays,
-	// so use it when it is closer to the color than the color cube is.
-	if gray, idx := closestGray256(r, g, b); distSq(r, g, b, gray, gray, gray) < distSq(r, g, b, res[0], res[1], res[2]) {
-		return 232 + idx
+	best := distSq(r, g, b, res[0], res[1], res[2])
+	var code uint8
+	gray, idx := closestGray256(r, g, b)
+	if d := distSq(r, g, b, gray, gray, gray); d < best {
+		best, code = d, 232+idx
 	}
-
+	// Keep the cube or grayscale result on ties.
+	for i, rgb := range extraBaseColors {
+		if d := distSq(r, g, b, rgb[0], rgb[1], rgb[2]); d < best {
+			best, code = d, uint8(i+1)
+		}
+	}
+	if code != 0 {
+		return code
+	}
 	hex := fmt.Sprintf("%02x%02x%02x", res[0], res[1], res[2])
-	equiv := hexTo256Table[hex]
-	return equiv
+	return hexTo256Table[hex]
 }
 
 // closestGray256 returns the level (8, 18, ..., 238) of the grayscale ramp
