@@ -111,6 +111,8 @@ func TestRgbToHsl(t *testing.T) {
 		{[]uint8{0, 255, 0}, []int{120, 100, 50}},
 		{[]uint8{0, 0, 255}, []int{240, 100, 50}},
 		{[]uint8{128, 128, 128}, []int{0, 0, 50}},
+		// the hue is 359.76, which rounds to 360 and wraps to 0
+		{[]uint8{255, 0, 1}, []int{0, 100, 50}},
 	}
 	for _, test := range tests {
 		hslInts := RgbToHslInt(test.rgb[0], test.rgb[1], test.rgb[2])
@@ -127,6 +129,8 @@ func TestRgbToHsl(t *testing.T) {
 	assert.NotNil(t, intVals)
 	assert.Equal(t, []int{217, 91, 60}, intVals)
 	// fmt.Println("rgb(59, 130, 246) => hsl:", intVals)
+
+	assert.Equal(t, []int{0, 100, 50}, RgbStrToHslInts("rgb(255, 0, 1)"))
 
 	// error cases
 	intVals = RgbStrToHslInts("59, 246")
