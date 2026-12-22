@@ -410,3 +410,24 @@ func TestParseCodeFromAttr_outOfRange(t *testing.T) {
 	assert.Eq(t, "38;5;255", ParseCodeFromAttr("fg=255"))
 	assert.Eq(t, "48;2;231;178;161", ParseCodeFromAttr("bg=231,178,161"))
 }
+
+func TestTagAttributeBoundaries(t *testing.T) {
+	for _, tt := range []struct{ attr, want string }{
+		{"cfg=red;dbg=blue;shop=bold", ""},
+		{"label=fg=red", ""},
+		{"cfg=red;bg=blue;shop=bold", "44"},
+		{"fg=red;bg=blue;op=bold", "31;44;1"},
+		{"fg=red bg=blue op=bold", "31;44;1"},
+	} {
+		t.Run(tt.attr, func(t *testing.T) {
+			assert.Eq(t, tt.want, ParseCodeFromAttr(tt.attr))
+		})
+	}
+
+	// A literal configuration label must not consume the next color tag.
+	oldEnable, oldLevel := Enable, colorLevel
+	Enable, colorLevel = true, LevelRgb
+	t.Cleanup(func() { Enable, colorLevel = oldEnable, oldLevel })
+	got := NewTagParser().Parse("<cfg=red> status: <green>ok</>")
+	assert.Eq(t, "<cfg=red> status: \x1b[0;32mok\x1b[0m", got)
+}
