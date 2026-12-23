@@ -22,9 +22,11 @@ const (
 	// (?s:...) s - 让 "." 匹配换行
 	MatchExpr = `<([0-9a-zA-Z_=,;]+|` + attrTagExpr + `)>(?s:(.*?))<\/>`
 
+	attrPairExpr = `(fg|bg|op)[\s]*=[\s]*([0-9a-zA-Z_]+(?:\s*,\s*[0-9a-zA-Z_]*)*)`
+
 	// AttrExpr regex to match custom color attributes
 	// eg: "<fg=white;bg=blue;op=bold>content</>"
-	AttrExpr = `(fg|bg|op)[\s]*=[\s]*([0-9a-zA-Z_]+(?:\s*,\s*[0-9a-zA-Z_]*)*);?`
+	AttrExpr = attrPairExpr + `;?`
 
 	// StripExpr regex used for removing color tags
 	// StripExpr = `<[\/]?[a-zA-Z=;]+>`
@@ -33,7 +35,8 @@ const (
 )
 
 var (
-	attrRegex  = regexp.MustCompile(AttrExpr)
+	// Match whole attribute names and leave each separator for the next pair.
+	attrRegex  = regexp.MustCompile(`(?:^|[;\s])` + attrPairExpr)
 	matchRegex = regexp.MustCompile(MatchExpr)
 	stripRegex = regexp.MustCompile(StripExpr)
 )
