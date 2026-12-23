@@ -47,6 +47,30 @@ func TestDetectColorLevel(t *testing.T) {
 		is.False(IsSupportTrueColor())
 	})
 
+	// "FORCE_COLOR=0" and "FORCE_COLOR=false" disable color, they do not force it
+	mockOsEnvByText("TERM=dumb\nFORCE_COLOR=0", func() {
+		is.Equal(LevelNo, DetectColorLevel())
+		is.False(IsSupportColor())
+	})
+	mockOsEnvByText("FORCE_COLOR=false", func() {
+		is.Equal(LevelNo, DetectColorLevel())
+		is.False(IsSupportColor())
+	})
+	mockOsEnvByText("TERM=xterm-256color\nFORCE_COLOR=0", func() {
+		is.Equal(LevelNo, DetectColorLevel())
+		is.False(IsSupportColor())
+	})
+
+	// "FORCE_COLOR=2" forces 256 colors, "FORCE_COLOR=3" forces true color
+	mockOsEnvByText("FORCE_COLOR=2", func() {
+		is.Equal(Level256, DetectColorLevel())
+		is.True(IsSupport256Color())
+	})
+	mockOsEnvByText("FORCE_COLOR=3", func() {
+		is.Equal(LevelRgb, DetectColorLevel())
+		is.True(IsSupportTrueColor())
+	})
+
 	// TERMINAL_EMULATOR=JetBrains-JediTerm
 	mockOsEnvByText(`
 TERM=xterm-256color
