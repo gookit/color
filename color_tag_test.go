@@ -3,6 +3,7 @@ package color
 import (
 	"fmt"
 	"log"
+	"strings"
 	"testing"
 
 	"github.com/gookit/assert"
@@ -75,6 +76,16 @@ func TestTagParser_Parse_named_rgb_code(t *testing.T) {
 
 	fmt.Println(s)
 	assert.Equal(t, "\x1b[38;2;0;191;255mdeepskyblue style msg\x1b[0m", s)
+}
+
+func TestTagParser_Parse_invalid_start_tags(t *testing.T) {
+	s := tagParser.Parse("<a><bad><info>msg</>")
+	assert.Equal(t, "<a><bad>\x1b[0;32mmsg\x1b[0m", s)
+
+	// many invalid start tags before a valid tag
+	many := strings.Repeat("<a>", 20000)
+	s = tagParser.Parse(many + "<info>msg</>")
+	assert.Equal(t, many+"\x1b[0;32mmsg\x1b[0m", s)
 }
 
 func TestTagParser_Parse_hex_rgb_c256(t *testing.T) {

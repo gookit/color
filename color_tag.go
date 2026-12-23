@@ -38,7 +38,9 @@ var (
 	// Match whole attribute names and leave each separator for the next pair.
 	attrRegex  = regexp.MustCompile(`(?:^|[;\s])` + attrPairExpr)
 	matchRegex = regexp.MustCompile(MatchExpr)
-	stripRegex = regexp.MustCompile(StripExpr)
+	// regex to match the start tag of MatchExpr
+	startTagRegex = regexp.MustCompile(`<([0-9a-zA-Z_=,;]+|` + attrTagExpr + `)>`)
+	stripRegex    = regexp.MustCompile(StripExpr)
 )
 
 /*************************************************************
@@ -350,45 +352,82 @@ func (tp *TagParser) Parse(str string) string {
 	}
 
 	// find color tags by regex. str eg: "<fg=white;bg=blue;op=bold>content</>"
-	matched := matchRegex.FindAllStringSubmatch(str, -1)
+	matched := matchRegex.FindAllStringSubmatchIndex(str, -1)
 
-	// item: 0 full text 1 tag name 2 tag content
+	var sb strings.Builder
+	last := 0
+	// item: 0,1 full text 2,3 tag name 4,5 tag content
 	for _, item := range matched {
-		full, tag, body := repairMatchedTag(item[0], item[1], item[2])
-
-		// use defined color tag name: "<info>content</>" -> tag: "info"
-		if !strings.ContainsRune(tag, '=') {
-			if code := colorTags[tag]; len(code) > 0 {
-				str = strings.Replace(str, full, RenderString(code, body), 1)
-			} else if code, ok := namedRgbMap[tag]; ok {
-				code = strings.Replace(code, ",", ";", -1)
-				now := RenderString(FgRGBPfx+code, body)
-				str = strings.Replace(str, full, now, 1)
-			}
+		start, code, body := repairMatchedTag(str, item[0], item[1], str[item[2]:item[3]], str[item[4]:item[5]])
+		if code == "" {
 			continue
 		}
 
-		// custom color in tag
-		// - basic: "fg=white;bg=blue;op=bold"
-		if code := ParseCodeFromAttr(tag); len(code) > 0 {
-			str = strings.Replace(str, full, RenderString(code, body), 1)
+		text := RenderString(code, body)
+		if last == 0 {
+			sb.Grow(start + len(text) + len(str) - item[1])
 		}
+		sb.WriteString(str[last:start])
+		sb.WriteString(text)
+		last = item[1]
 	}
 
-	return str
+	if last == 0 {
+		return str
+	}
+	sb.WriteString(str[last:])
+	return sb.String()
 }
 
-func repairMatchedTag(full, tag, body string) (string, string, string) {
-	if len(colorTags[tag]) == 0 && len(namedRgbMap[tag]) == 0 && len(ParseCodeFromAttr(tag)) == 0 {
-		if matched := matchRegex.FindAllStringSubmatch(strings.TrimPrefix(full, "<"+tag+">"), -1); len(matched) > 0 {
-			full = matched[0][0]
-			tag = matched[0][1]
-			body = matched[0][2]
-			return repairMatchedTag(full, tag, body)
+// tagCode returns the color code of a tag name or of custom tag attributes.
+func tagCode(tag string) string {
+	// use defined color tag name: "<info>content</>" -> tag: "info"
+	if !strings.ContainsRune(tag, '=') {
+		if code := colorTags[tag]; len(code) > 0 {
+			return code
 		}
+		if rgb, ok := namedRgbMap[tag]; ok {
+			return rgbTagCode(rgb)
+		}
+		return ""
 	}
 
-	return full, tag, body
+	// custom color in tag
+	// - basic: "fg=white;bg=blue;op=bold"
+	return ParseCodeFromAttr(tag)
+}
+
+// rgbTagCode converts a named rgb value "r,g,b" to the code "38;2;r;g;b".
+func rgbTagCode(rgb string) string {
+	var sb strings.Builder
+	sb.Grow(len(FgRGBPfx) + len(rgb))
+	sb.WriteString(FgRGBPfx)
+	for i := 0; i < len(rgb); i++ {
+		if rgb[i] == ',' {
+			sb.WriteByte(';')
+		} else {
+			sb.WriteByte(rgb[i])
+		}
+	}
+	return sb.String()
+}
+
+// repairMatchedTag returns the start, code and content of the color tag in the
+// match at start. If the tag is not valid, it uses the next tag in the content.
+func repairMatchedTag(str string, start, end int, tag, body string) (int, string, string) {
+	for {
+		if code := tagCode(tag); code != "" {
+			return start, code, body
+		}
+
+		// the match ends with the only "</>" in it, so the next start tag begins the new match.
+		inner := start + len(tag) + 2 // skip "<tag>"
+		m := startTagRegex.FindStringSubmatchIndex(str[inner:end])
+		if m == nil {
+			return start, "", body
+		}
+		start, tag, body = inner+m[0], str[inner+m[2]:inner+m[3]], str[inner+m[1]:end-3]
+	}
 }
 
 // ReplaceTag parse string, replace color tag and return rendered string
