@@ -29,6 +29,19 @@ func TestColor_defaultConversions(t *testing.T) {
 	assert.False(t, BgDefault.IsFg())
 }
 
+func TestOptionNames(t *testing.T) {
+	for _, tc := range []struct {
+		option Color
+		name   string
+	}{
+		{OpFastBlink, "fastblink"},
+		{OpStrikethrough, "strikethrough"},
+	} {
+		assert.Equal(t, tc.name, tc.option.Name())
+		assert.Equal(t, tc.option, AllOptions[tc.name])
+	}
+}
+
 func TestEmptyColorConversions(t *testing.T) {
 	indexed := FgDefault.C256()
 	assert.Equal(t, "", indexed.ToFg().String())

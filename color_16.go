@@ -424,14 +424,16 @@ var Options = AllOptions
 
 // AllOptions color options map
 var AllOptions = map[string]Color{
-	"reset":      OpReset,
-	"bold":       OpBold,
-	"fuzzy":      OpFuzzy,
-	"italic":     OpItalic,
-	"underscore": OpUnderscore,
-	"blink":      OpBlink,
-	"reverse":    OpReverse,
-	"concealed":  OpConcealed,
+	"reset":         OpReset,
+	"bold":          OpBold,
+	"fuzzy":         OpFuzzy,
+	"italic":        OpItalic,
+	"underscore":    OpUnderscore,
+	"blink":         OpBlink,
+	"fastblink":     OpFastBlink,
+	"reverse":       OpReverse,
+	"concealed":     OpConcealed,
+	"strikethrough": OpStrikethrough,
 }
 
 var (
@@ -467,8 +469,10 @@ var (
 		3: "italic",
 		4: "underscore",
 		5: "blink",
+		6: "fastblink",
 		7: "reverse",
 		8: "concealed",
+		9: "strikethrough",
 	}
 )
 
