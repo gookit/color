@@ -31,3 +31,18 @@ func TestClearCode_parameterlessReset(t *testing.T) {
 	assert.Eq(t, "text", RenderString("31", parameterless+"text"+parameterless))
 	assert.Eq(t, "text", RenderCode("31", parameterless+"text"+parameterless))
 }
+
+func TestClearCode_colonSeparatedColors(t *testing.T) {
+	oldEnable := Enable
+	Enable = false
+	defer func() { Enable = oldEnable }()
+
+	for _, code := range []string{"38:5:167", "48:5:167", "38:2::23:45:214", "48:2:0:23:45:214", "1;38:5:167"} {
+		t.Run(code, func(t *testing.T) {
+			message := StartSet + code + "mtext" + ResetSet
+			assert.Eq(t, "text", ClearCode(message))
+			assert.Eq(t, "text", RenderString("31", message))
+		})
+	}
+	assert.Eq(t, StartSet+"?25ltext", ClearCode(StartSet+"?25ltext"+ResetSet))
+}
