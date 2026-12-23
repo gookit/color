@@ -41,6 +41,12 @@ func DetectColorLevel() Level {
 //
 // refer https://github.com/Delta456/box-cli-maker
 func detectTermColorLevel() (level Level, needVTP bool) {
+	// FORCE_COLOR=0 (or false) disables color outright, as in
+	// supports-color: it must not be read as "force color on".
+	if v := strings.ToLower(strings.TrimSpace(os.Getenv("FORCE_COLOR"))); v == "0" || v == "false" {
+		return LevelNo, false
+	}
+
 	// TERM=dumb is the conventional signal for a terminal without color
 	// capabilities (e.g. Emacs shell, some CI runners). It must not be
 	// upgraded by the TERM fallback below, which reports Level16 for any
@@ -103,8 +109,12 @@ func detectColorLevelFromEnv(termVal string, isWin bool) Level {
 	}
 
 	// check for overriding environment variables
-	colorTerm, termProg, forceColor := os.Getenv("COLORTERM"), os.Getenv("TERM_PROGRAM"), os.Getenv("FORCE_COLOR")
+	colorTerm, termProg, forceColor := os.Getenv("COLORTERM"), os.Getenv("TERM_PROGRAM"), strings.TrimSpace(os.Getenv("FORCE_COLOR"))
 	switch {
+	case forceColor == "3":
+		return LevelRgb
+	case forceColor == "2":
+		return Level256
 	case strings.Contains(colorTerm, "truecolor") || strings.Contains(colorTerm, "24bit"):
 		return LevelRgb
 	case colorTerm != "" || forceColor != "":
