@@ -441,6 +441,15 @@ func TestColor_check(t *testing.T) {
 	assert.True(t, Bold.IsOption())
 }
 
+func TestColorIsValidRanges(t *testing.T) {
+	for _, c := range []Color{0, 9, FgBlack, FgWhite, FgDefault, BgBlack, BgWhite, BgDefault, FgDarkGray, FgLightWhite, BgLightWhite} {
+		assert.True(t, c.IsValid())
+	}
+	for _, c := range []Color{10, 29, 38, 48, 50, 89, 98, 99, 108} {
+		assert.False(t, c.IsValid())
+	}
+}
+
 func TestColor_IsValid_HiBgMax(t *testing.T) {
 	assert.True(t, BgLightWhite.IsBg())
 	assert.True(t, BgLightWhite.IsValid())
