@@ -476,10 +476,13 @@ func ParseCodeFromAttr(attr string) (code string) {
 	}
 
 	var codes []string
-	matched := attrRegex.FindAllStringSubmatch(attr, -1)
+	matched := attrRegex.FindAllStringSubmatchIndex(attr, -1)
 
 	for _, item := range matched {
-		pos, val := item[1], item[2]
+		if end := item[1]; end < len(attr) && !strings.ContainsRune("; \t\r\n\f", rune(attr[end])) {
+			continue
+		}
+		pos, val := attr[item[2]:item[3]], attr[item[4]:item[5]]
 		switch pos {
 		case "fg":
 			if code, ok := attrFgs[val]; ok { // attr fg
