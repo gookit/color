@@ -43,15 +43,29 @@ func DetectColorLevel() Level {
 func detectTermColorLevel() (level Level, needVTP bool) {
 	// FORCE_COLOR=0 (or false) disables color outright, as in
 	// supports-color: it must not be read as "force color on".
-	if v := strings.ToLower(strings.TrimSpace(os.Getenv("FORCE_COLOR"))); v == "0" || v == "false" {
+	forceColor := strings.TrimSpace(os.Getenv("FORCE_COLOR"))
+	if forceColor == "0" || strings.EqualFold(forceColor, "false") {
 		return LevelNo, false
 	}
 
+	// Keep the terminal's VTP requirement, but let an explicit level win
+	// even when WSL, JetBrains or screen supplied the detected level.
+	level, needVTP = detectTerminal(forceColor)
+	switch forceColor {
+	case "2":
+		level = Level256
+	case "3":
+		level = LevelRgb
+	}
+	return level, needVTP
+}
+
+func detectTerminal(forceColor string) (level Level, needVTP bool) {
 	// TERM=dumb is the conventional signal for a terminal without color
 	// capabilities (e.g. Emacs shell, some CI runners). It must not be
 	// upgraded by the TERM fallback below, which reports Level16 for any
 	// unrecognized TERM value. An explicit FORCE_COLOR still wins.
-	if os.Getenv("TERM") == "dumb" && os.Getenv("FORCE_COLOR") == "" {
+	if os.Getenv("TERM") == "dumb" && forceColor == "" {
 		return LevelNo, false
 	}
 
@@ -85,7 +99,7 @@ func detectTermColorLevel() (level Level, needVTP bool) {
 	}
 
 	// level, err = terminfo.ColorLevelFromEnv()
-	level = detectColorLevelFromEnv(termVal, isWin)
+	level = detectColorLevelFromEnv(termVal, isWin, forceColor)
 	debugf("color level by detectColorLevelFromEnv: %s", level.String())
 
 	// fallback: simple detect by TERM value string.
@@ -102,19 +116,15 @@ func detectTermColorLevel() (level Level, needVTP bool) {
 //
 // refer the terminfo.ColorLevelFromEnv()
 // https://en.wikipedia.org/wiki/Terminfo
-func detectColorLevelFromEnv(termVal string, isWin bool) Level {
+func detectColorLevelFromEnv(termVal string, isWin bool, forceColor string) Level {
 	// on TERM=screen: not support true-color
 	if termVal == "screen" {
 		return Level256
 	}
 
 	// check for overriding environment variables
-	colorTerm, termProg, forceColor := os.Getenv("COLORTERM"), os.Getenv("TERM_PROGRAM"), strings.TrimSpace(os.Getenv("FORCE_COLOR"))
+	colorTerm, termProg := os.Getenv("COLORTERM"), os.Getenv("TERM_PROGRAM")
 	switch {
-	case forceColor == "3":
-		return LevelRgb
-	case forceColor == "2":
-		return Level256
 	case strings.Contains(colorTerm, "truecolor") || strings.Contains(colorTerm, "24bit"):
 		return LevelRgb
 	case colorTerm != "" || forceColor != "":

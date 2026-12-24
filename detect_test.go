@@ -8,6 +8,18 @@ import (
 	"github.com/gookit/assert"
 )
 
+func TestForcedColorLevelOverridesTerminal(t *testing.T) {
+	is := assert.New(t)
+	mockOsEnvByText("TERM=screen\nFORCE_COLOR=3", func() {
+		is.Equal(LevelRgb, DetectColorLevel())
+		is.True(IsSupportTrueColor())
+	})
+	mockOsEnvByText("TERMINAL_EMULATOR=JetBrains-JediTerm\nFORCE_COLOR=2", func() {
+		is.Equal(Level256, DetectColorLevel())
+		is.False(IsSupportTrueColor())
+	})
+}
+
 func TestDetectColorLevel(t *testing.T) {
 	is := assert.New(t)
 
