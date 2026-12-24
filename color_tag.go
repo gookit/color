@@ -469,7 +469,8 @@ func ParseCodeFromAttr(attr string) (code string) {
 		return
 	}
 
-	attr = strings.Trim(attr, ";=,")
+	// Keep trailing commas so an incomplete RGB value cannot become a palette index.
+	attr = strings.Trim(attr, ";=")
 	if len(attr) == 0 {
 		return
 	}

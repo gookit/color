@@ -414,11 +414,13 @@ func TestParseCodeFromAttr_outOfRange(t *testing.T) {
 	for _, attr := range []string{
 		"fg=300", "bg=256", "fg=999;bg=256",
 		"fg=300,1,2", "bg=1,2", "fg=1,2,3,4", "fg=1,,3", "fg=a,b,c",
+		"fg=12,", "bg=12,,", "fg=1,2,3,",
 	} {
 		assert.Empty(t, ParseCodeFromAttr(attr), attr)
 	}
 
 	assert.Eq(t, "38;5;255", ParseCodeFromAttr("fg=255"))
+	assert.Eq(t, "1", ParseCodeFromAttr("op=bold;fg=12,"))
 	assert.Eq(t, "48;2;231;178;161", ParseCodeFromAttr("bg=231,178,161"))
 }
 
