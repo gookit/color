@@ -214,6 +214,7 @@ func S256(fgAndBg ...uint8) *Style256 {
 func (s *Style256) Set(fgVal, bgVal uint8, opts ...Color) *Style256 {
 	s.fg = Color256{fgVal, 1}
 	s.bg = Color256{bgVal, 1}
+	s.opts = nil
 	s.opts.Add(opts...)
 	return s
 }

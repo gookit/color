@@ -743,6 +743,16 @@ func TestColor256_AsBg(t *testing.T) {
 	c.Println("c256: bg-132 to fg")
 }
 
+func TestStyle256SetReplacesOptions(t *testing.T) {
+	s := S256().Set(1, 2, OpBold)
+	s.Set(3, 4, OpItalic)
+	assert.Equal(t, "38;5;3;48;5;4;3", s.String())
+	s.AddOpts(OpBold)
+	assert.Equal(t, "38;5;3;48;5;4;3;1", s.String())
+	s.Set(5, 6)
+	assert.Equal(t, "38;5;5;48;5;6", s.String())
+}
+
 func TestStyle256(t *testing.T) {
 	is := assert.New(t)
 
