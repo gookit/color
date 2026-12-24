@@ -304,6 +304,10 @@ func TestApplyTag(t *testing.T) {
 	at.Equal("\x1b[0;32mMSG\x1b[0m", ApplyTag("info", "MSG"))
 }
 
+func TestClearTagPreservesEmptyBrackets(t *testing.T) {
+	assert.Eq(t, "WHERE id <> 0", ClearTag("<info>WHERE id <> 0</>"))
+}
+
 func TestClearTag(t *testing.T) {
 	is := assert.New(t)
 	is.Equal("text", ClearTag("text"))

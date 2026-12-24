@@ -31,7 +31,7 @@ const (
 	// StripExpr regex used for removing color tags
 	// StripExpr = `<[\/]?[a-zA-Z=;]+>`
 	// 随着上面的做一些调整
-	StripExpr = `<(?:[\/]?[0-9a-zA-Z_=,;]*|` + attrTagExpr + `)>`
+	StripExpr = `<(?:/|/?[0-9a-zA-Z_=,;]+|` + attrTagExpr + `)>`
 )
 
 var (
