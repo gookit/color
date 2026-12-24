@@ -206,6 +206,7 @@ var Styles = map[string]Style{
 	"light": {FgLightWhite, BgRed},
 	"error": {FgLightWhite, BgRed},
 
+	"debug":   {OpReset, FgCyan},
 	"danger":  {OpBold, FgRed},
 	"notice":  {OpBold, FgCyan},
 	"success": {OpBold, FgGreen},
