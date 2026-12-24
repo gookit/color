@@ -6,6 +6,13 @@ import (
 	"github.com/gookit/assert"
 )
 
+func TestHSVToRGBNearZero(t *testing.T) {
+	for _, hue := range []float64{-1e-14, 0, 1e-14} {
+		r, g, b := HSVToRGB(hue, 1, 1)
+		assert.Equal(t, [3]uint8{255, 0, 0}, [3]uint8{r, g, b})
+	}
+}
+
 // RgbToAnsi compares every channel against the average of the three and sets
 // the ANSI bit when the channel is greater than or equal to it, as the comment
 // in the function and the radare2 reference it cites both do. 100 is exactly
