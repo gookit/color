@@ -951,7 +951,8 @@ func HSVToRGB(h, s, v float64) (r, g, b uint8) {
 	// 3. 将h转换为0-6范围
 	hSector := float64(h) / 60.0
 	fraction := hSector - math.Floor(hSector)
-	sector := int(math.Floor(hSector))
+	// Adding 360 to a tiny negative hue can round to exactly 360.
+	sector := int(math.Floor(hSector)) % 6
 
 	// 4. 计算中间值
 	p := v * (1 - s)
