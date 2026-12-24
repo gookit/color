@@ -360,8 +360,8 @@ func (c Color) IsFg() bool {
 // IsOption check is option code: 0-9
 func (c Color) IsOption() bool { return uint8(c) < OptMax }
 
-// IsValid color value
-func (c Color) IsValid() bool { return uint8(c) <= HiBgMax }
+// IsValid reports whether c is an option, foreground or background color.
+func (c Color) IsValid() bool { return c.IsOption() || c.IsFg() || c.IsBg() }
 
 /*************************************************************
  * basic color maps
