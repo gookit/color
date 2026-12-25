@@ -327,10 +327,7 @@ func (tp *TagParser) ParseByEnv(str string) string {
 		return str
 	}
 
-	// disable OR not support color
-	if !Enable || !SupportColor() {
-		return ClearTag(str)
-	}
+	// if disabled OR not support color, each color tag is replaced by its plain content
 	return tp.Parse(str)
 }
 
