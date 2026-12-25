@@ -443,6 +443,9 @@ func HexToRgb(hex string) (rgb []int) {
 
 	// like from css. eg "#ccc" "#ad99c0"
 	if hex[0] == '#' {
+		if len(hex) != 4 && len(hex) != 7 {
+			return nil
+		}
 		hex = hex[1:]
 	}
 
