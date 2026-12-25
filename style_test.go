@@ -100,6 +100,18 @@ func TestStyle(t *testing.T) {
 	delete(Styles, "new1")
 }
 
+func TestLightStyleLookup(t *testing.T) {
+	if got, want := GetStyle("light").Code(), Light.Code(); got != want {
+		t.Fatalf("GetStyle(light) = %q, want %q", got, want)
+	}
+}
+
+func TestCommentStyleLookup(t *testing.T) {
+	if got, want := GetStyle("comment").Code(), Comment.Code(); got != want {
+		t.Fatalf("GetStyle(comment) = %q, want %q", got, want)
+	}
+}
+
 func TestThemes(t *testing.T) {
 	// force open color render for testing
 	buf := forceOpenColorRender()
