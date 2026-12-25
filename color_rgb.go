@@ -84,6 +84,9 @@ func Bit24(r, g, b uint8, isBg ...bool) RGBColor { return RGB(r, g, b, isBg...) 
 
 // RgbFromInt create instance from int r,g,b value
 func RgbFromInt(r, g, b int, isBg ...bool) RGBColor {
+	if !isValidUint8(r) || !isValidUint8(g) || !isValidUint8(b) {
+		return emptyRGBColor
+	}
 	return RGB(uint8(r), uint8(g), uint8(b), isBg...)
 }
 
@@ -93,7 +96,7 @@ func RgbFromInts(rgb []int, isBg ...bool) RGBColor {
 	if len(rgb) < 3 {
 		return emptyRGBColor
 	}
-	return RGB(uint8(rgb[0]), uint8(rgb[1]), uint8(rgb[2]), isBg...)
+	return RgbFromInt(rgb[0], rgb[1], rgb[2], isBg...)
 }
 
 // HEX create RGB color from a HEX color string.
