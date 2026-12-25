@@ -187,7 +187,7 @@ func Bit4(code uint8) Color { return Color(code) }
 
 // Name get color code name.
 func (c Color) Name() string {
-	name, ok := basic2nameMap[uint8(c)]
+	name, ok := basic2nameMap[Bg2Fg(uint8(c))]
 	if ok {
 		return name
 	}
@@ -453,6 +453,7 @@ var (
 		35: "magenta",
 		36: "cyan",
 		37: "white",
+		39: "default",
 		// hi color code
 		90: "lightBlack",
 		91: "lightRed",
