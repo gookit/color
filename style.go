@@ -203,14 +203,14 @@ func GetTheme(name string) *Theme { return Themes[name] }
 var Styles = map[string]Style{
 	"info":  {OpReset, FgGreen},
 	"note":  {OpBold, FgLightCyan},
-	"light": {FgLightWhite, BgRed},
+	"light": {FgLightWhite, BgBlack},
 	"error": {FgLightWhite, BgRed},
 
 	"debug":   {OpReset, FgCyan},
 	"danger":  {OpBold, FgRed},
 	"notice":  {OpBold, FgCyan},
 	"success": {OpBold, FgGreen},
-	"comment": {OpReset, FgMagenta},
+	"comment": {OpReset, FgYellow},
 	"primary": {OpReset, FgBlue},
 	"warning": {OpBold, FgYellow},
 
