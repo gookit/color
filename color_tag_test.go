@@ -327,6 +327,25 @@ def <info>info text
 	is.NotContains(ret, "<err>")
 }
 
+// With color disabled, only color tags are removed, the same as with color enabled.
+func TestSprintColorDisabledKeepsOtherText(t *testing.T) {
+	defer func(old bool) { Enable = old }(Enable)
+	forceOpenColorRender()
+	defer resetColorRender()
+
+	for str, want := range map[string]string{
+		"<info>text</> <fg=red;op=bold>more</>": "text more",
+		"<info>Usage:</> app <name> [file]":     "Usage: app <name> [file]",
+		"<info>set <key=value></>":              "set <key=value>",
+		"<unknown>text</>":                      "<unknown>text</>",
+	} {
+		Enable = true
+		assert.Eq(t, want, ClearCode(Sprint(str)))
+		Enable = false
+		assert.Eq(t, want, Sprint(str))
+	}
+}
+
 func TestTag_Print(t *testing.T) {
 	buf := forceOpenColorRender()
 	defer resetColorRender()
