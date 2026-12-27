@@ -277,7 +277,7 @@ func (c Color) Light() Color {
 //	cyan.Print("message")
 func (c Color) Darken() Color {
 	val := uint8(c)
-	if val >= 90 && val <= 107 {
+	if val >= HiFgBase && val <= HiFgMax || val >= HiBgBase && val <= HiBgMax {
 		return Color(val - 60)
 	}
 

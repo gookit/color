@@ -423,6 +423,16 @@ func TestColor16(t *testing.T) {
 	is.True(ok)
 }
 
+func TestColorDarkenRanges(t *testing.T) {
+	assert.Equal(t, FgWhite, FgLightWhite.Darken())
+	assert.Equal(t, BgBlack, BgDarkGray.Darken())
+
+	// The gap between bright foreground and background codes must stay invalid.
+	for _, c := range []Color{98, 99} {
+		assert.Equal(t, c, c.Darken())
+	}
+}
+
 func TestColor_check(t *testing.T) {
 	assert.True(t, Cyan.IsValid())
 	assert.True(t, BgCyan.IsValid())
