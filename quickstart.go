@@ -40,36 +40,42 @@ func (p *Printer) String() string {
 	return p.Code
 }
 
-func (p *Printer) renderCode() string {
+func (p *Printer) renderString(str string) string {
 	if p.NoColor {
-		return ""
+		return ClearCode(str)
 	}
-	return p.Code
+	return RenderString(p.Code, str)
 }
 
 // Sprint returns rendering colored messages
 func (p *Printer) Sprint(a ...any) string {
-	return RenderCode(p.renderCode(), a...)
+	if p.NoColor {
+		return ClearCode(fmt.Sprint(a...))
+	}
+	return RenderCode(p.Code, a...)
 }
 
 // Sprintf returns format and rendering colored messages
 func (p *Printer) Sprintf(format string, a ...any) string {
-	return RenderString(p.renderCode(), fmt.Sprintf(format, a...))
+	return p.renderString(fmt.Sprintf(format, a...))
 }
 
 // Print rendering colored messages
 func (p *Printer) Print(a ...any) {
-	doPrintV2(p.renderCode(), fmt.Sprint(a...))
+	_, err := fmt.Fprint(output, p.renderString(fmt.Sprint(a...)))
+	saveInternalError(err)
 }
 
 // Printf format and rendering colored messages
 func (p *Printer) Printf(format string, a ...any) {
-	doPrintV2(p.renderCode(), fmt.Sprintf(format, a...))
+	_, err := fmt.Fprint(output, p.Sprintf(format, a...))
+	saveInternalError(err)
 }
 
 // Println rendering colored messages with newline
 func (p *Printer) Println(a ...any) {
-	doPrintlnV2(p.renderCode(), a)
+	_, err := fmt.Fprintln(output, p.renderString(formatLikePrintln(a)))
+	saveInternalError(err)
 }
 
 // IsEmpty color code

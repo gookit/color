@@ -341,6 +341,29 @@ func TestPrinter_NoColor(t *testing.T) {
 	buf.Reset()
 }
 
+func TestPrinter_NoColorNested(t *testing.T) {
+	oldEnable := Enable
+	Enable = true
+	defer func() { Enable = oldEnable }()
+	buf := forceOpenColorRender()
+	defer resetColorRender()
+
+	p := &Printer{Code: "32", NoColor: true}
+	field := Red.Sprint("状态")
+	value := Blue.Sprint("ready")
+	const want = "状态=ready 100%"
+	assert.Eq(t, want, p.Sprint(field, "=", value, " 100%"))
+	assert.Eq(t, want, p.Sprintf("%s=%s 100%%", field, value))
+
+	p.Print(field, "=", value, " 100%")
+	p.Printf(" %s=%s 100%%", field, value)
+	p.Println("!", field, value)
+	assert.Eq(t, want+" "+want+"! 状态 ready\n", buf.String())
+
+	p.NoColor = false
+	assert.Eq(t, Green.Sprint(field), p.Sprint(field))
+}
+
 /*************************************************************
  * test 16 color
  *************************************************************/
