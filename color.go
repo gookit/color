@@ -258,14 +258,49 @@ func wrapCode(code, str string) string {
 	return StartSet + code + "m" + str + ResetSet
 }
 
+func isSGRParamByte(b byte) bool {
+	return (b >= '0' && b <= '9') || b == ':' || b == ';' || b == '?'
+}
+
 // ClearCode clear color codes.
 //
 // eg:
 //
 //	"\033[36;1mText\x1b[0m" -> "Text"
 func ClearCode(str string) string {
-	if !strings.Contains(str, StartSet) {
+	idx := strings.Index(str, StartSet)
+	if idx < 0 {
 		return str
 	}
-	return codeRegex.ReplaceAllString(str, "")
+
+	// Scan for CodeExpr (\033\[[\d:;?]*m) without regexp overhead.
+	var sb strings.Builder
+	last := 0
+	for {
+		j := idx + len(StartSet)
+		for j < len(str) && isSGRParamByte(str[j]) {
+			j++
+		}
+		if j < len(str) && str[j] == 'm' {
+			if last == 0 {
+				sb.Grow(len(str) - (j + 1 - idx))
+			}
+			sb.WriteString(str[last:idx])
+			last = j + 1
+			j++
+		}
+		next := strings.Index(str[j:], StartSet)
+		if next < 0 {
+			break
+		}
+		idx = j + next
+	}
+
+	if last == 0 {
+		return str
+	}
+	if last < len(str) {
+		sb.WriteString(str[last:])
+	}
+	return sb.String()
 }
