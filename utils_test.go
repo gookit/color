@@ -208,3 +208,29 @@ func TestEnv_COLOR_DEBUG_MODE(t *testing.T) {
 		debugf("print debug message")
 	})
 }
+
+func TestSetTerminal_emptyCode(t *testing.T) {
+	oldEnable := Enable
+	Enable = true
+	defer func() { Enable = oldEnable }()
+
+	buf := forceOpenColorRender()
+	defer resetColorRender()
+
+	assert.NoError(t, SetTerminal(""))
+	assert.Equal(t, "", buf.String())
+
+	_, err := Set()
+	assert.NoError(t, err)
+	assert.Equal(t, "", buf.String())
+
+	assert.NoError(t, HEX("invalid").Set())
+	assert.Equal(t, "", buf.String())
+
+	assert.NoError(t, FgDefault.C256().Set())
+	assert.Equal(t, "", buf.String())
+
+	// Non-empty codes still emit their SGR sequence.
+	assert.NoError(t, SetTerminal("32"))
+	assert.Equal(t, "\x1b[32m", buf.String())
+}
