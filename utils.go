@@ -8,7 +8,7 @@ import (
 
 // SetTerminal by given code.
 func SetTerminal(code string) error {
-	if !Enable || !SupportColor() {
+	if len(code) == 0 || !Enable || !SupportColor() {
 		return nil
 	}
 
