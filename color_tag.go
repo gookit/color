@@ -322,13 +322,15 @@ func NewTagParser() *TagParser {
 
 // ParseByEnv parse given string. will check package setting.
 func (tp *TagParser) ParseByEnv(str string) string {
-	// disable handler TAG
-	if !RenderTag {
-		return str
+	if RenderTag {
+		str = tp.Parse(str)
 	}
 
-	// if disabled OR not support color, each color tag is replaced by its plain content
-	return tp.Parse(str)
+	// Preformatted arguments can contain color codes outside any tag.
+	if !Enable || !SupportColor() {
+		return ClearCode(str)
+	}
+	return str
 }
 
 // Parse given string, replace color tag and return rendered string
