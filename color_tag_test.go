@@ -346,6 +346,37 @@ func TestSprintColorDisabledKeepsOtherText(t *testing.T) {
 	}
 }
 
+func TestDisabledColorStripsCodesOutsideTags(t *testing.T) {
+	oldEnable, oldLevel, oldRenderTag := Enable, colorLevel, RenderTag
+	t.Cleanup(func() { Enable, colorLevel, RenderTag = oldEnable, oldLevel, oldRenderTag })
+
+	const colored = "\x1b[31merror\x1b[0m"
+	const mixed = colored + " <info>in</> <file>"
+	Enable, colorLevel, RenderTag = true, LevelRgb, true
+	assert.Eq(t, colored, Sprint(colored))
+
+	for _, tc := range []struct {
+		name   string
+		enable bool
+		level  Level
+	}{
+		{"disabled", false, LevelRgb},
+		{"unsupported", true, LevelNo},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			Enable, colorLevel, RenderTag = tc.enable, tc.level, true
+			assert.Eq(t, "error", Sprint(colored))
+			assert.Eq(t, "error in <file>", Sprintf("%s", mixed))
+			var out strings.Builder
+			Fprintln(&out, colored, "<info>in</>", "<file>")
+			assert.Eq(t, "error in <file>\n", out.String())
+
+			NotRenderTag()
+			assert.Eq(t, "error <info>in</> <file>", Render(mixed))
+		})
+	}
+}
+
 func TestTag_Print(t *testing.T) {
 	buf := forceOpenColorRender()
 	defer resetColorRender()
