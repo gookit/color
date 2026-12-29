@@ -198,32 +198,13 @@ func RenderCode(code string, args ...any) string {
 		message = fmt.Sprint(args...)
 	}
 
-	// disabled OR not support color
-	if !Enable || !SupportColor() {
-		return ClearCode(message)
-	}
-
-	if len(code) == 0 {
-		return message
-	}
-
-	return wrapCode(code, message)
+	return RenderString(code, message)
 }
 
 // RenderWithSpaces Render code with spaces.
 // If the number of args is > 1, a space will be added between the args
 func RenderWithSpaces(code string, args ...any) string {
-	msg := formatLikePrintln(args)
-	// disabled OR not support color
-	if !Enable || !SupportColor() {
-		return ClearCode(msg)
-	}
-
-	if len(code) == 0 {
-		return msg
-	}
-
-	return wrapCode(code, msg)
+	return RenderString(code, formatLikePrintln(args))
 }
 
 // RenderString render a string with color code.

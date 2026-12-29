@@ -147,6 +147,25 @@ func TestSupportColor(t *testing.T) {
 	}
 }
 
+func TestEmptyStyledMessage(t *testing.T) {
+	oldEnable := Enable
+	Enable = true
+	ForceColor()
+	defer func() {
+		Enable = oldEnable
+		RevertColorLevel()
+	}()
+
+	assert.Eq(t, "", Red.Sprint(""))
+	assert.Eq(t, "", Red.Sprint("", ""))
+	assert.Eq(t, "", Red.Renderln())
+	assert.Eq(t, "", Red.Renderln(""))
+	assert.Eq(t, "|      |", fmt.Sprintf("|%6s|", Red.Sprint("")))
+
+	// Two empty arguments still produce a space between them.
+	assert.Eq(t, Red.Sprint(" "), Red.Renderln("", ""))
+}
+
 func TestRenderCode(t *testing.T) {
 	// force open color render for testing
 	ForceColor()
