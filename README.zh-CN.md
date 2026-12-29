@@ -487,7 +487,8 @@ func HexToRgb(hex string) (rgb []int)
 
 func HslIntToRgb(h, s, l int) (rgb []uint8)
 func HslToRgb(h, s, l float64) (rgb []uint8)
-func HsvToRgb(h, s, v int) (rgb []uint8)
+func HsvIntToRgbInts(h, s, v int) []uint8
+func HsvToRgb(h, s, v float64) (r, g, b uint8)
 
 func Rgb2ansi(r, g, b uint8, isBg bool) uint8
 func Rgb2basic(r, g, b uint8, isBg bool) uint8
