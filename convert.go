@@ -764,6 +764,10 @@ func HslToRgb(h, s, l float64) (rgb []uint8) {
 
 	// wrap the hue into [0, 1), like HSVToRGB does for its hue
 	h -= math.Floor(h)
+	// Saturation and lightness outside [0, 1] are clamped, as in CSS.
+	// Unclamped they push channels past 255 or below 0, and the uint8
+	// conversion wraps them to unrelated values.
+	s, l = clamp01(s), clamp01(l)
 
 	if s == 0 { // achromatic
 		r, g, b = l, l, l
@@ -950,6 +954,10 @@ func HSVIntToRGBInts(h, s, v int) []uint8 {
 //   - inputs: h (0-360), s (0-1.0), v (0-1.0)
 //   - returns: r, g, b (0-255)
 func HSVToRGB(h, s, v float64) (r, g, b uint8) {
+	// Saturation and value outside [0, 1] are clamped, as in CSS, instead
+	// of wrapping around in the uint8 conversion in to255.
+	s, v = clamp01(s), clamp01(v)
+
 	// 1. 处理特殊情况：饱和度为0（灰色）
 	if s == 0 {
 		gray := to255(v)
@@ -1007,7 +1015,18 @@ func HSVToRGB(h, s, v float64) (r, g, b uint8) {
 // to255 scales a [0, 1] channel to [0, 255], rounding to the nearest value
 // like HslToRgb does, so that RGB -> HSV -> RGB gives back the same color.
 func to255(c float64) uint8 {
-	return uint8(math.Round(c * 255))
+	return uint8(math.Round(clamp01(c) * 255))
+}
+
+// clamp01 clamps c to [0, 1]. NaN has no place in the range and becomes 0.
+func clamp01(c float64) float64 {
+	if math.IsNaN(c) || c < 0 {
+		return 0
+	}
+	if c > 1 {
+		return 1
+	}
+	return c
 }
 
 // function aliases

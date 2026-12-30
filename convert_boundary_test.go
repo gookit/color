@@ -51,3 +51,20 @@ func TestRgbStrToHsl_zeroChannelIsValid(t *testing.T) {
 	assert.Nil(t, RgbStrToHsl("rgb(-1, 128, 0)"))
 	assert.Nil(t, RgbStrToHsl("rgb(0, 256, 0)"))
 }
+
+// Saturation, lightness and value outside [0, 1] are clamped, as in CSS.
+// Before that, HslToRgb(0, 2, 0.5) returned a gray [127 128 128] instead
+// of red: the channels went past 255 and wrapped in the uint8 conversion.
+func TestHslHsv_outOfRangeClamps(t *testing.T) {
+	assert.Equal(t, []uint8{255, 0, 0}, HslToRgb(0, 2, 0.5))
+	assert.Equal(t, []uint8{255, 255, 255}, HslToRgb(0, 1, 2))
+	assert.Equal(t, []uint8{0, 0, 0}, HslToRgb(0, 1, -1))
+	assert.Equal(t, []uint8{255, 0, 0}, HslIntToRgb(0, 200, 50))
+
+	r, g, b := HSVToRGB(0, 2, 1)
+	assert.Equal(t, [3]uint8{255, 0, 0}, [3]uint8{r, g, b})
+	r, g, b = HSVToRGB(0, 1, 2)
+	assert.Equal(t, [3]uint8{255, 0, 0}, [3]uint8{r, g, b})
+	r, g, b = HSVToRGB(0, 1, -1)
+	assert.Equal(t, [3]uint8{0, 0, 0}, [3]uint8{r, g, b})
+}
