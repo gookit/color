@@ -382,13 +382,7 @@ func (tp *TagParser) Parse(str string) string {
 func tagCode(tag string) string {
 	// use defined color tag name: "<info>content</>" -> tag: "info"
 	if !strings.ContainsRune(tag, '=') {
-		if code := colorTags[tag]; len(code) > 0 {
-			return code
-		}
-		if rgb, ok := namedRgbMap[tag]; ok {
-			return rgbTagCode(rgb)
-		}
-		return ""
+		return GetTagCode(tag)
 	}
 
 	// custom color in tag
@@ -551,7 +545,15 @@ func ClearTag(s string) string {
  *************************************************************/
 
 // GetTagCode get color code by tag name
-func GetTagCode(name string) string { return colorTags[name] }
+func GetTagCode(name string) string {
+	if code := colorTags[name]; code != "" {
+		return code
+	}
+	if rgb, ok := namedRgbMap[name]; ok {
+		return rgbTagCode(rgb)
+	}
+	return ""
+}
 
 // ApplyTag for messages
 func ApplyTag(tag string, a ...any) string {
@@ -573,7 +575,10 @@ func GetColorTags() map[string]string {
 
 // IsDefinedTag is defined tag name
 func IsDefinedTag(name string) bool {
-	_, ok := colorTags[name]
+	if _, ok := colorTags[name]; ok {
+		return true
+	}
+	_, ok := namedRgbMap[name]
 	return ok
 }
 
