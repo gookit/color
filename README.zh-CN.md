@@ -417,6 +417,7 @@ True color:
  // hex
  "fg=fc1cac"
  "fg=fc1cac;bg=c2c3c4"
+ "fg=f0c" // same as "fg=ff00cc"
  // r,g,b
  "fg=23,45,214"
  "fg=23,45,214;bg=109,99,88"

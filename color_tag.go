@@ -454,6 +454,7 @@ func ReplaceTag(str string) string {
 //	// hex
 //	"fg=fc1cac"
 //	"fg=fc1cac;bg=c2c3c4"
+//	"fg=f0c" // same as "fg=ff00cc". digits only, like "fg=123", is a 256 color
 //	// r,g,b
 //	"fg=23,45,214"
 //	"fg=23,45,214;bg=109,99,88"
@@ -501,7 +502,8 @@ func ParseCodeFromAttr(attr string) (code string) {
 }
 
 func rgbHex256toCode(val string, isBg bool) (code string) {
-	if len(val) == 6 && rxHexCode.MatchString(val) { // hex: "fc1cac"
+	// hex: "fc1cac", "f0c". three digits, like "123", are a 256 color code.
+	if rxHexCode.MatchString(val) && !rxNumStr.MatchString(val) {
 		code = HEX(val, isBg).String()
 	} else if strings.ContainsRune(val, ',') { // rgb: "231,178,161"
 		// must be exactly three channels in 0-255, else the SGR sequence is invalid
