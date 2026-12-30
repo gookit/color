@@ -482,7 +482,18 @@ func Rgb2hex(rgb []int) string { return RgbToHex(rgb) }
 // Usage:
 //
 //	hex := RgbToHex([]int{170, 187, 204}) // hex: "aabbcc"
+//
+// It returns an empty string unless rgb holds exactly three channels
+// in the range [0, 255].
 func RgbToHex(rgb []int) string {
+	if len(rgb) != 3 {
+		return ""
+	}
+	for _, v := range rgb {
+		if v < 0 || v > 255 {
+			return ""
+		}
+	}
 	hexNodes := make([]string, 0, len(rgb))
 
 	for _, v := range rgb {
