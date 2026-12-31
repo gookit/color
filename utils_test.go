@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"os"
+	"sync"
 	"testing"
 
 	"github.com/gookit/assert"
@@ -233,4 +235,35 @@ func TestSetTerminal_emptyCode(t *testing.T) {
 	// Non-empty codes still emit their SGR sequence.
 	assert.NoError(t, SetTerminal("32"))
 	assert.Equal(t, "\x1b[32m", buf.String())
+}
+
+func TestInnerErrsConcurrent(t *testing.T) {
+	saved := innerErrs
+	innerErrs = nil
+	defer func() { innerErrs = saved }()
+
+	r, w := io.Pipe()
+	r.Close()
+	defer w.Close()
+
+	const writers = 16
+	var wg sync.WaitGroup
+	wg.Add(writers)
+	for i := 0; i < writers; i++ {
+		go func() {
+			defer wg.Done()
+			Fprint(w, "message")
+			_ = InnerErrs()
+		}()
+	}
+	wg.Wait()
+
+	errs := InnerErrs()
+	if len(errs) != writers {
+		t.Fatalf("got %d errors, want %d", len(errs), writers)
+	}
+	errs[0] = nil
+	if got := InnerErrs()[0]; got != io.ErrClosedPipe {
+		t.Fatalf("changing the returned slice changed the recorded error to %v", got)
+	}
 }

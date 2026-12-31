@@ -16,6 +16,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"sync"
 )
 
 // color render templates
@@ -57,8 +58,9 @@ var (
 	// or:
 	// 	COLOR_DEBUG_MODE=on go run ./_examples/envcheck.go
 	debugMode = os.Getenv("COLOR_DEBUG_MODE") == "on"
-	// inner errors record on detect color level
-	innerErrs []error
+	// Errors recorded during color detection and output.
+	innerErrsMu sync.Mutex
+	innerErrs   []error
 	// output the default io.Writer message print
 	output io.Writer = os.Stdout
 	// the color support level for current terminal
@@ -157,8 +159,12 @@ func EnableDebug() { debugMode = true }
 // ResetDebug reset debug mode
 func ResetDebug() { debugMode = false }
 
-// InnerErrs info
-func InnerErrs() []error { return innerErrs }
+// InnerErrs returns a snapshot of errors recorded during color detection and output.
+func InnerErrs() []error {
+	innerErrsMu.Lock()
+	defer innerErrsMu.Unlock()
+	return append([]error(nil), innerErrs...)
+}
 
 /*************************************************************
  * render color code

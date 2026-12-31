@@ -191,6 +191,8 @@ func compareF64(ok bool, val1, val2 float64) float64 {
 func saveInternalError(err error) {
 	if err != nil {
 		debugf("inner error: %s", err.Error())
+		innerErrsMu.Lock()
 		innerErrs = append(innerErrs, err)
+		innerErrsMu.Unlock()
 	}
 }
