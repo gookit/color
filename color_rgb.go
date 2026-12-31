@@ -236,16 +236,23 @@ func (c RGBColor) FullCode() string { return c.String() }
 
 // String to color code string with prefix. eg: "38;2;204;123;56"
 func (c RGBColor) String() string {
-	if c[3] == AsFg {
-		return fmt.Sprintf(TplFgRGB, c[0], c[1], c[2])
+	// The longest code is "48;2;255;255;255".
+	var buf [16]byte
+	var code []byte
+	switch c[3] {
+	case AsFg:
+		code = append(buf[:0], "38;2"...)
+	case AsBg:
+		code = append(buf[:0], "48;2"...)
+	default:
+		return ""
 	}
 
-	if c[3] == AsBg {
-		return fmt.Sprintf(TplBgRGB, c[0], c[1], c[2])
+	for _, component := range c[:3] {
+		code = append(code, ';')
+		code = strconv.AppendUint(code, uint64(component), 10)
 	}
-
-	// c[3] > 1 is empty
-	return ""
+	return string(code)
 }
 
 // ToBg convert to background color

@@ -375,3 +375,12 @@ func TestHSL(t *testing.T) {
 	rgb = HslInt(0, 0, 66)
 	rgb.Println("rgb color create by HSL int; hex:", rgb.Hex(), "rgb:", rgb.RgbString())
 }
+
+func BenchmarkRGBColorSprint(b *testing.B) {
+	old := ForceSetColorLevel(LevelRgb)
+	defer ForceSetColorLevel(old)
+	c := RGB(30, 144, 255)
+	for i := 0; i < b.N; i++ {
+		_ = c.Sprint("ready")
+	}
+}
