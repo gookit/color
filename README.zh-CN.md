@@ -236,7 +236,7 @@ c := color.C256(132) // fg color
 c.Println("message")
 c.Printf("format %s", "message")
 
-c := color.C256(132, true) // bg color
+c = color.C256(132, true) // bg color
 c.Println("message")
 c.Printf("format %s", "message")
 ```
@@ -298,7 +298,7 @@ c := color.RGB(30,144,255) // fg color
 c.Println("message")
 c.Printf("format %s", "message")
 
-c := color.RGB(30,144,255, true) // bg color
+c = color.RGB(30,144,255, true) // bg color
 c.Println("message")
 c.Printf("format %s", "message")
 ```
