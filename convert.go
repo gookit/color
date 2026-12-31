@@ -748,7 +748,7 @@ func C256ToRgbV1(val uint8) (rgb []uint8) {
 //	HslIntToRgb(120, 100, 25) // dark green
 //	HslIntToRgb(120, 100, 75) // light green
 func HslIntToRgb(h, s, l int) (rgb []uint8) {
-	return HslToRgb(float64(h)/360, float64(s)/100, float64(l)/100)
+	return HslToRgb(float64(h%360)/360, float64(s)/100, float64(l)/100)
 }
 
 // HslToRgb Converts an HSL color value to RGB. Conversion formula
@@ -787,12 +787,7 @@ func HslToRgb(h, s, l float64) (rgb []uint8) {
 		b = hue2rgb(p, q, h-1.0/3.0)
 	}
 
-	// return []uint8{uint8(r * 255), uint8(g * 255), uint8(b * 255)}
-	return []uint8{
-		uint8(math.Round(r * 255)),
-		uint8(math.Round(g * 255)),
-		uint8(math.Round(b * 255)),
-	}
+	return []uint8{to255(r), to255(g), to255(b)}
 }
 
 var hue2rgb = func(p, q, t float64) float64 {
@@ -946,7 +941,7 @@ var (
 //	Assumes h: 0-360, s: 0-100, l: 0-100
 //	returns r, g, and b in the set [0, 255].
 func HSVIntToRGBInts(h, s, v int) []uint8 {
-	r, g, b := HSVToRGB(float64(h), float64(s)/100, float64(v)/100)
+	r, g, b := HSVToRGB(float64(h%360), float64(s)/100, float64(v)/100)
 	return []uint8{r, g, b}
 }
 
@@ -1012,10 +1007,12 @@ func HSVToRGB(h, s, v float64) (r, g, b uint8) {
 	return r, g, b
 }
 
-// to255 scales a [0, 1] channel to [0, 255], rounding to the nearest value
-// like HslToRgb does, so that RGB -> HSV -> RGB gives back the same color.
+// to255 rounds a normalized channel to the nearest byte.
 func to255(c float64) uint8 {
-	return uint8(math.Round(clamp01(c) * 255))
+	// Interpolation can put an exact half a few ulps below the tie:
+	// (1 - 0.9) * 255 gives 25.499999999999993 instead of 25.5.
+	const tolerance = 1e-12 // in byte units
+	return uint8(math.Round(clamp01(c)*255 + tolerance))
 }
 
 // clamp01 clamps c to [0, 1]. NaN has no place in the range and becomes 0.
