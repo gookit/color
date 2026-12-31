@@ -198,6 +198,18 @@ func TestRgbHsvConv(t *testing.T) {
 	assert.StrEq(t, "(255, 255, 255)", "(%d, %d, %d)", r, g, b)
 }
 
+func TestHalfChannelRounding(t *testing.T) {
+	// Equal red and green channels of 127.5 must stay equal after rounding.
+	assert.Equal(t, []uint8{128, 128, 0}, HslIntToRgb(60, 100, 25))
+	assert.Equal(t, []uint8{0, 128, 255}, HslIntToRgb(210, 100, 50))
+	assert.Equal(t, []uint8{255, 128, 0}, HslIntToRgb(390, 100, 50))
+	// At 90% saturation the two smaller channels are 25.5.
+	assert.Equal(t, []uint8{255, 26, 26}, HSVIntToRGBInts(0, 90, 100))
+	assert.Equal(t, []uint8{255, 127, 0}, HslToRgb(29.999999/360, 1, .5))
+	r, g, b := HSVToRGB(0, .90000001, 1)
+	assert.Equal(t, []uint8{255, 25, 25}, []uint8{r, g, b})
+}
+
 func TestHsvToRgbRoundTrip(t *testing.T) {
 	// channels are rounded, not truncated
 	r, g, b := HSVToRGB(240, 1, 18.0/255)
