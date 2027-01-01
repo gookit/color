@@ -112,7 +112,15 @@ func (c Color256) Sprintf(format string, a ...any) string {
 func (c Color256) C16() Color { return c.Basic() }
 
 // Basic convert color-256 to basic 16 color.
-func (c Color256) Basic() Color { return c.RGB().Basic() }
+func (c Color256) Basic() Color {
+	if !c.IsEmpty() && c[0] == basicTo256Map[uint8(FgDarkGray)] {
+		if c.IsBg() {
+			return BgDarkGray
+		}
+		return FgDarkGray
+	}
+	return c.RGB().Basic()
+}
 
 // RGB convert color-256 to RGB color.
 func (c Color256) RGB() RGBColor {
