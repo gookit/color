@@ -1,6 +1,7 @@
 package color
 
 import (
+	"encoding/hex"
 	"fmt"
 	"math"
 	"sort"
@@ -609,29 +610,23 @@ var extraBaseColors = func() [7][]uint8 {
 	return colors
 }()
 
-// RgbTo256 returns a nearest palette entry by squared RGB distance.
-func RgbTo256(r, g, b uint8) uint8 {
-	res := make([]uint8, 3)
-	for partI, part := range [3]uint8{r, g, b} {
-		i := 0
-		for i < len(incs)-1 {
-			s, b := incs[i], incs[i+1] // smaller, bigger
-			if s <= part && part <= b {
-				s1 := math.Abs(float64(s) - float64(part))
-				b1 := math.Abs(float64(b) - float64(part))
-				var closest uint8
-				if s1 < b1 {
-					closest = s
-				} else {
-					closest = b
-				}
-				res[partI] = closest
-				break
-			}
+// Round each channel to the nearest cube level, preferring the higher level on ties.
+var nearestCubeLevel = func() [256]uint8 {
+	var levels [256]uint8
+	i := 0
+	for v := range levels {
+		if i+1 < len(incs) && 2*v >= int(incs[i])+int(incs[i+1]) {
 			i++
 		}
+		levels[v] = incs[i]
 	}
-	best := distSq(r, g, b, res[0], res[1], res[2])
+	return levels
+}()
+
+// RgbTo256 returns a nearest palette entry by squared RGB distance.
+func RgbTo256(r, g, b uint8) uint8 {
+	cube := [3]byte{nearestCubeLevel[r], nearestCubeLevel[g], nearestCubeLevel[b]}
+	best := distSq(r, g, b, cube[0], cube[1], cube[2])
 	var code uint8
 	gray, idx := closestGray256(r, g, b)
 	if d := distSq(r, g, b, gray, gray, gray); d < best {
@@ -646,8 +641,9 @@ func RgbTo256(r, g, b uint8) uint8 {
 	if code != 0 {
 		return code
 	}
-	hex := fmt.Sprintf("%02x%02x%02x", res[0], res[1], res[2])
-	return hexTo256Table[hex]
+	var key [6]byte
+	hex.Encode(key[:], cube[:])
+	return hexTo256Table[string(key[:])]
 }
 
 // closestGray256 returns the level (8, 18, ..., 238) of the grayscale ramp

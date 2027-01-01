@@ -218,6 +218,21 @@ func TestHsvToRgbRoundTrip(t *testing.T) {
 	}
 }
 
+func TestRgbTo256CubeBoundaries(t *testing.T) {
+	// Keep green and blue far apart so a gray or base color cannot win.
+	for _, tt := range []struct{ red, want uint8 }{
+		{47, 27}, {48, 63},
+		{114, 63}, {115, 99},
+		{154, 99}, {155, 135},
+		{194, 135}, {195, 171},
+		{234, 171}, {235, 207},
+	} {
+		if got := RgbTo256(tt.red, 95, 255); got != tt.want {
+			t.Errorf("RgbTo256(%d, 95, 255) = %d, want %d", tt.red, got, tt.want)
+		}
+	}
+}
+
 func TestC256ToRgbPalette(t *testing.T) {
 	levels := []uint8{0, 95, 135, 175, 215, 255}
 	for r, red := range levels {
