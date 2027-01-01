@@ -45,6 +45,24 @@ func BenchmarkColorRender_UserPattern(b *testing.B) {
 	}
 }
 
+func BenchmarkRgbTo256(b *testing.B) {
+	b.Run("Mixed", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			RgbTo256(uint8(i), uint8(i*3), uint8(i*7))
+		}
+	})
+	b.Run("Cube", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			RgbTo256(57, 187, 226)
+		}
+	})
+	b.Run("Gray", func(b *testing.B) {
+		for i := 0; i < b.N; i++ {
+			RgbTo256(128, 128, 128)
+		}
+	})
+}
+
 // Baseline comparisons
 func BenchmarkFmtSprint_SingleString(b *testing.B) {
 	for i := 0; i < b.N; i++ {
