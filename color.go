@@ -225,18 +225,43 @@ func RenderString(code string, str string) string {
 	return wrapCode(code, str)
 }
 
-var resetCodeRegex = regexp.MustCompile(`\033\[0*m`)
-
 func wrapCode(code, str string) string {
-	// If the string contains reset sequences, re-apply our color after each
-	// reset so that nested colored args don't break the outer color.
-	if strings.Contains(str, StartSet) {
-		open := StartSet + code + "m"
-		str = resetCodeRegex.ReplaceAllStringFunc(str, func(reset string) string {
-			return reset + open
-		})
+	i := strings.Index(str, StartSet)
+	if i < 0 {
+		return StartSet + code + "m" + str + ResetSet
 	}
-	return StartSet + code + "m" + str + ResetSet
+
+	// Reapply the outer style after each nested reset (CSI m or CSI 0...0 m).
+	// Leave selective resets and other control sequences untouched.
+	var out strings.Builder
+	last := 0
+	for {
+		end := i + len(StartSet)
+		for end < len(str) && str[end] == '0' {
+			end++
+		}
+		if end < len(str) && str[end] == 'm' {
+			if last == 0 {
+				out.Grow(len(str) + 2*(len(StartSet)+len(code)+1) + len(ResetSet))
+				out.WriteString(StartSet + code + "m")
+			}
+			end++
+			out.WriteString(str[last:end])
+			out.WriteString(StartSet + code + "m")
+			last = end
+		}
+		next := strings.Index(str[end:], StartSet)
+		if next < 0 {
+			break
+		}
+		i = end + next
+	}
+	if last == 0 {
+		return StartSet + code + "m" + str + ResetSet
+	}
+	out.WriteString(str[last:])
+	out.WriteString(ResetSet)
+	return out.String()
 }
 
 func isSGRParamByte(b byte) bool {
