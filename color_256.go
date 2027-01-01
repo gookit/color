@@ -233,7 +233,8 @@ func (s *Style256) SetFg(fgVal uint8) *Style256 {
 
 // SetOpts set options
 func (s *Style256) SetOpts(opts Opts) *Style256 {
-	s.opts = opts
+	s.opts = nil
+	s.opts.Add(opts...)
 	return s
 }
 
