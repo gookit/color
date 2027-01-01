@@ -65,6 +65,7 @@ func TestRGBStyleEmptyColors(t *testing.T) {
 }
 
 func TestRGBColor(t *testing.T) {
+	enableColorForTest(t)
 	buf := forceOpenColorRender()
 	defer resetColorRender()
 	is := assert.New(t)
@@ -132,6 +133,7 @@ func TestRGBColor_set_reset(t *testing.T) {
 }
 
 func TestRGBFromString(t *testing.T) {
+	enableColorForTest(t)
 	forceOpenColorRender()
 	defer resetColorRender()
 	is := assert.New(t)
@@ -218,6 +220,7 @@ func TestHexToRGB(t *testing.T) {
 }
 
 func TestRGBStyle(t *testing.T) {
+	enableColorForTest(t)
 	is := assert.New(t)
 
 	ForceColor()
