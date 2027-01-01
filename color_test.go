@@ -62,6 +62,25 @@ var topBuf = new(bytes.Buffer)
  * test global methods
  *************************************************************/
 
+func TestResetOptionsHonorsNoColor(t *testing.T) {
+	oldEnable, oldRenderTag, oldOutput, oldLevel := Enable, RenderTag, output, colorLevel
+	defer func() {
+		Enable, RenderTag, output, colorLevel = oldEnable, oldRenderTag, oldOutput, oldLevel
+	}()
+	colorLevel = Level16
+
+	t.Setenv("NO_COLOR", "1")
+	Enable = true
+	ResetOptions()
+	assert.Eq(t, "ok", Red.Sprint("ok"))
+	assert.Eq(t, "ok", Sprint("<red>ok</>"))
+
+	t.Setenv("NO_COLOR", "")
+	Disable()
+	ResetOptions()
+	assert.Eq(t, "\x1b[31mok\x1b[0m", Red.Sprint("ok"))
+}
+
 func TestSet(t *testing.T) {
 	is := assert.New(t)
 
@@ -920,6 +939,13 @@ func TestOpts_Add(t *testing.T) {
 /*************************************************************
  * test helpers
  *************************************************************/
+
+// A forced terminal level alone does not enable rendering under NO_COLOR.
+func enableColorForTest(t *testing.T) {
+	old := Enable
+	Enable = true
+	t.Cleanup(func() { Enable = old })
+}
 
 // force open color render for testing
 func forceOpenColorRender() *bytes.Buffer {

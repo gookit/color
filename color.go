@@ -44,7 +44,7 @@ var (
 	//
 	// NOTICE:
 	// if ENV: NO_COLOR is not empty, will disable color render.
-	Enable = os.Getenv("NO_COLOR") == ""
+	Enable = colorEnabledByDefault()
 	// RenderTag render HTML tag on call color.Xprint, color.PrintX
 	RenderTag = true
 )
@@ -113,10 +113,12 @@ func SetOutput(w io.Writer) { output = w }
 // ResetOutput reset output
 func ResetOutput() { output = os.Stdout }
 
-// ResetOptions reset all package option setting
+func colorEnabledByDefault() bool { return os.Getenv("NO_COLOR") == "" }
+
+// ResetOptions restores the default output and tag settings and rechecks NO_COLOR.
 func ResetOptions() {
 	RenderTag = true
-	Enable = true
+	Enable = colorEnabledByDefault()
 	output = os.Stdout
 }
 

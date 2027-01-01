@@ -216,6 +216,7 @@ func TestParseCodeFromAttr_hex_rgb(t *testing.T) {
 }
 
 func TestPrint(t *testing.T) {
+	enableColorForTest(t)
 	is := assert.New(t)
 
 	s := Sprint()
@@ -298,6 +299,7 @@ func TestWrapTag(t *testing.T) {
 }
 
 func TestApplyTag(t *testing.T) {
+	enableColorForTest(t)
 	forceOpenColorRender()
 	defer resetColorRender()
 	at := assert.New(t)
@@ -378,6 +380,7 @@ func TestDisabledColorStripsCodesOutsideTags(t *testing.T) {
 }
 
 func TestTag_Print(t *testing.T) {
+	enableColorForTest(t)
 	buf := forceOpenColorRender()
 	defer resetColorRender()
 	is := assert.New(t)
@@ -450,6 +453,7 @@ func TestTagSprintRegisteredStyle(t *testing.T) {
 }
 
 func TestTagSpacedLists(t *testing.T) {
+	enableColorForTest(t)
 	const attr = "fg=23, 45, 214; bg=1 , 2 , 3; op=bold, underscore"
 	const want = "38;2;23;45;214;48;2;1;2;3;1;4"
 	assert.Eq(t, want, ParseCodeFromAttr(attr))
